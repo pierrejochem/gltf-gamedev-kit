@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.0
+Website in `docs/` (GitHub Pages) with overview, example prompts, test report and a live model
+viewer. README reduced to install, first steps and links.
+
 ## 1.4.2
 Example prompts for single agents and for agent teams, plugin icon, richer plugin metadata.
 

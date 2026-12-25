@@ -50,6 +50,13 @@ for p in glob.glob('skills/*/SKILL.md') + glob.glob('agents/*.md') + glob.glob('
     if p.startswith('agents') and len(d.get('skills', [])) > 2: errors.append(f'{p}: preload at most 2 skills')
     if p.endswith('SKILL.md') and text.count('\n') > 90: errors.append(f'{p}: over 90 lines, move detail to references/')
 if total > 3300: errors.append(f'descriptions total {total} chars, budget 3300')
+# website: local links resolve, and the viewer copy matches the skill's viewer
+for page in glob.glob('docs/*.html'):
+    for target in re.findall(r'(?:href|src)="([^"#:]+)(?:#[^"]*)?"', open(page, encoding='utf-8').read()):
+        path = os.path.join('docs', target)
+        if not (os.path.isfile(path) or os.path.isfile(os.path.join(path, 'index.html'))): errors.append(f'{page}: broken link {target}')
+r = subprocess.run([sys.executable, 'tools/build_site.py', '--check'], capture_output=True, text=True)
+if r.returncode: errors.append(r.stderr.strip())
 for gd in glob.glob('skills/**/*.gd', recursive=True):
     if any(line.startswith(' ') for line in open(gd, encoding='utf-8')): errors.append(f'{gd}: indent with tabs')
 print('\n'.join(errors) or f'OK: {len(skills)} skills, {len(glob.glob("agents/*.md"))} agents, {len(glob.glob("commands/*.md"))} commands')

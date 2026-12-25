@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Example prompts for the glTF Game Dev Kit</title>
+<meta name="description" content="Ready-to-copy prompts for single agents and for agent teams in Claude Code.">
+<meta property="og:title" content="Example prompts for the glTF Game Dev Kit">
+<meta property="og:description" content="Ready-to-copy prompts for single agents and for agent teams in Claude Code.">
+<meta property="og:image" content="https://pierrejochem.github.io/gltf-gamedev-kit/assets/social.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="bar"><div class="wrap">
+<a class="brand" href="index.html"><img src="assets/icon.svg" alt=""><span>glTF Game Dev Kit</span></a>
+<nav aria-label="Site"><a href="index.html">Overview</a><a href="prompts.html" aria-current="page">Prompts</a><a href="tested.html">Tested</a><a href="viewer/">Viewer</a><a href="https://github.com/pierrejochem/gltf-gamedev-kit">GitHub</a></nav>
+</div></header>
+<main>
+<div class="page-head"><div class="wrap"><h1>Example prompts</h1>
+<p>Copy one and change the details. Skills load on their own when a request matches; name an agent when you want that specialist, and say what done looks like.</p></div></div>
+<section><div class="wrap"><h2>One specialist at a time</h2>
+<div class="prompt-grid"><div class="prompt"><h3>Get to know a project</h3><pre class="cmd wraps">/learn-game</pre></div><div class="prompt"><h3>Plan a game</h3><pre class="cmd wraps">Use the game3d-architect agent: plan a 4v4 arena shooter for the browser. Engine choice, netcode model, tick rate, bandwidth per player, and milestones that are each playable.</pre></div><div class="prompt"><h3>Pick an engine</h3><pre class="cmd wraps">We are three people making a stylized co-op game for PC and Switch. Godot, Unity or Unreal? Give the deciding factors and a one-week prototype to settle it.</pre></div><div class="prompt"><h3>Character movement</h3><pre class="cmd wraps">Use the godot-3d-developer agent: add first-person movement to player.tscn with the kit&#x27;s controller, jump height 1.2 m, then playtest it.</pre></div><div class="prompt"><h3>Animation</h3><pre class="cmd wraps">Use the fps-character-animator agent: my character&#x27;s feet slide when strafing. Blend idle, walk and run by speed and fix the sliding.</pre></div><div class="prompt"><h3>Multiplayer</h3><pre class="cmd wraps">Make this a 2-player online game with a dedicated server. My own player must feel instant at 150 ms ping. Prove it with the lag proxy.</pre></div><div class="prompt"><h3>Bots</h3><pre class="cmd wraps">Add bots that fill empty slots, with easy, normal and hard levels. They must use the same input path as players. Show win rates between the levels.</pre></div><div class="prompt"><h3>Level design</h3><pre class="cmd wraps">Here is my blockout as a top-down grid. Check sightlines, time to first contact, chokepoints and spawn safety, and suggest three changes.</pre></div><div class="prompt"><h3>Browser game</h3><pre class="cmd wraps">Use the web3d-developer agent: load hero.glb in three.js with meshopt and KTX2 support and cross-fade Walk to Run in 0.2 s.</pre></div><div class="prompt"><h3>Shaders</h3><pre class="cmd wraps">My material is pink in the exported build but fine in the editor. Find out why.</pre></div><div class="prompt"><h3>HUD and sound</h3><pre class="cmd wraps">Design the HUD for a shooter that works with gamepad and touch, and set up audio buses with volume sliders.</pre></div><div class="prompt"><h3>Asset size</h3><pre class="cmd wraps">Use the asset-pipeline-optimizer agent: assets/models is 180 MB. Get the web build under 40 MB without visible loss and add a budget check to CI.</pre></div><div class="prompt"><h3>Your own loader</h3><pre class="cmd wraps">Use the gltf-loader-engineer agent: my C++ loader shows skinned meshes exploded. Check my joint matrices against the reference math.</pre></div><div class="prompt"><h3>Proof</h3><pre class="cmd wraps">/playtest jumping and landing</pre></div><div class="prompt"><h3>Review</h3><pre class="cmd wraps">/review-game</pre></div><div class="prompt"><h3>Asset budgets</h3><pre class="cmd wraps">/check-assets assets/models</pre></div></div></div></section>
+<section style="padding-top:0"><div class="wrap"><h2>As a team</h2>
+<p>Ask for several agents in one prompt. Say which work is independent, so it can run in parallel, and which depends on an earlier result.</p>
+<div class="prompt"><h3>Feature from plan to proof</h3><pre class="cmd wraps">Add online co-op for 4 players to this Godot project. Work as a team:
+1. game3d-architect: choose the authority model and write the plan with risks.
+2. godot-3d-developer: implement it from the kit&#x27;s network scripts.
+3. game-playtester: test with a server and two clients through the lag proxy.
+Stop after step 1 and show me the plan before any code changes.</pre></div><div class="prompt"><h3>New character, in parallel</h3><pre class="cmd wraps">We are adding a new enemy from models/raider.glb. In parallel:
+- asset-pipeline-optimizer: check it against our budgets and make a web version.
+- fps-character-animator: list the clips we need and design the locomotion and hit reactions.
+- godot-3d-developer: import it and wire up navigation and the animation tree.
+Then game-playtester runs the level and reports with screenshots.</pre></div><div class="prompt"><h3>New map</h3><pre class="cmd wraps">Design a 5v5 map for our shooter. game3d-architect proposes a three-lane layout as a grid and runs the level analysis (timings, sightlines, chokes, spawns). godot-3d-developer builds the blockout from modular pieces. game-playtester runs it and reports where players can get stuck.</pre></div><div class="prompt"><h3>Release check, in parallel</h3><pre class="cmd wraps">We want to ship on Friday. In parallel and read-only:
+- gltf-qa-reviewer: review all changes since the last tag.
+- asset-pipeline-optimizer: run the budget check on every model.
+- game-playtester: smoke-test desktop and phone viewport sizes.
+Then give me one go / no-go list, ordered by severity, with evidence for each item.</pre></div><div class="prompt"><h3>Take over an existing game</h3><pre class="cmd wraps">game-repo-analyst: learn this repository and write the profile. Then game3d-architect: from that profile, list the five biggest technical risks and what to fix first.</pre></div>
+<div class="tips sheet"><h3>Three habits that pay off</h3>
+<ul class="plain-list"><li>Ask for evidence: "show the log", "with screenshots".</li>
+<li>Ask agents to stop and report before costly or irreversible steps.</li>
+<li>Keep read-only roles, the reviewer and the playtester, read-only.</li></ul></div>
+</div></section>
+
+</main>
+<footer><div class="wrap">
+<span>glTF Game Dev Kit 1.5.0, MIT licence, by Pierre Jochem</span>
+<span><a href="https://github.com/pierrejochem/gltf-gamedev-kit">Source</a> &nbsp; <a href="https://github.com/pierrejochem/gltf-gamedev-kit/blob/main/CHANGELOG.md">Changelog</a> &nbsp; <a href="https://github.com/pierrejochem/gltf-gamedev-kit/issues">Report a problem</a></span>
+</div></footer>
+<script src="assets/site.js"></script>
+</body>
+</html>
