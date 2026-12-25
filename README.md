@@ -48,24 +48,24 @@ Needs Python 3 for the helper scripts.
 | web3d-developer | three.js, Babylon.js, PlayCanvas |
 | asset-pipeline-optimizer | smaller, faster models |
 | gltf-qa-reviewer | read-only review |
-| game-playtester | runs the game and collects evidence |
+| game-playtester | runs the game, drives input, reports with screenshots (cannot edit files) |
 
 ## Skills
 | Skill | Covers |
 |---|---|
-| game-director | entry point: detects the project, routes, defines done |
-| game-playtest | proof that it works: browser smoke test, Godot checks |
-| shaders-vfx | shader debugging, effects |
-| game-ui-audio | HUD, menus, sound |
+| game-director | entry point: detects the project, routes, defines done; decisions and usual values per genre |
+| game-playtest | proof that it works: Godot project check and smoke run, browser smoke test |
+| shaders-vfx | lighting and colour math, effect recipes, Godot / three.js / WGSL syntax, tested shading code |
+| game-ui-audio | HUD, scaling, focus, markers, accessibility; mixing, 3D sound, music; tested math |
 | gltf-format | GLB/glTF structure, extensions, inspection tool, meshopt decoder |
 | gltf-runtime | math, animation, skinning, culling, shading, loader |
 | game-dev-best-practices | code, game feel, accessibility, performance, testing, release |
-| game-architecture | maps, physics, netcode, AI, rendering, production |
+| game-architecture | maps, physics, netcode, AI, procedural generation, camera and input, saves, production; tested algorithms |
 | fps-character-animation | shooter animation and reference algorithms |
 | learn-game-repo | `/learn-game` writes `.claude/game-profile.md` |
-| godot-gltf | import, suffixes, runtime API |
+| godot-gltf | import, suffixes, runtime API, and gameplay scripts tested in Godot (controller, animation blending, hitscan, saves, loading, audio) |
 | web3d-gltf | web engines and the model preview page |
-| gltf-asset-pipeline | compression, budgets, CI checks |
+| gltf-asset-pipeline | compression, budgets, CI budget check (triangles, draw calls, textures, joints, clips) |
 
 ## Model preview
 ```bash
@@ -74,16 +74,24 @@ python3 -m http.server -d skills/web3d-gltf/assets/preview 8000
 Open http://localhost:8000, load a `.glb`, play its clips and test movement and cameras.
 
 ## Checks
-`python3 tools/validate_kit.py` checks every skill, agent and command and runs the self-tests;
-GitHub Actions runs it on each push.
+`python3 tools/validate_kit.py` checks every skill, agent and command and runs all self-tests.
+`python3 tools/test_godot.py --godot /path/to/godot` runs the GDScript files inside a real Godot.
+GitHub Actions runs both on each push (Godot 4.8).
 
 ## Tested / not tested
-Algorithms have self-tests (`skills/*/scripts/selftest.py`); the math was compared with three.js and the
-meshopt decoder with meshoptimizer 1.3. The repo scan ran on Godot's demo projects.
-The smoke test and asset check ran on the model viewer and Khronos sample models; the Godot commands
-in game-playtest were checked against the docs, not run.
-Engine code snippets, the agents' behaviour and a full `/learn-game` run are untested.
-Budgets and tuning values are starting points.
+Tested:
+- Algorithms: self-tests in `skills/*/scripts/selftest.py`. glTF math compared with three.js, the
+  meshopt decoder with meshoptimizer 1.3, the random generator with the PCG reference output.
+- Godot: the gameplay scripts pass 22 checks in Godot 4.8 and 4.4. The glTF import rules, runtime
+  loading, the extension example and the sample shader were run in 4.8. `godot_playtest.py` was
+  run on a small test project, including broken scripts, scenes and shaders.
+- Web: the three.js shader, audio and cross-fade examples ran in Chrome with three r188. The smoke
+  test ran against the model viewer.
+- The repo scan ran on Godot's demo projects; the asset check on Khronos sample models.
+
+Not tested: the agents' behaviour and how well the skills trigger, a full `/learn-game` run,
+Babylon.js and PlayCanvas snippets, the WGSL table, anything on a real phone or with a real GPU.
+Budgets, genre values and tuning numbers are starting points, not standards.
 
 ## Sources
 Summaries of the Khronos glTF specification (CC-BY 4.0): https://github.com/KhronosGroup/glTF.

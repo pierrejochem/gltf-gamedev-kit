@@ -1,5 +1,8 @@
 # Runtime load / save and custom extensions
 
+The load, save and extension code below ran in Godot 4.8 (load a GLB, play its clips, export it
+again, read `extras` in an extension, and the failure on a required unsupported extension).
+
 ```gdscript
 func load_glb(path: String) -> Node:
     var doc := GLTFDocument.new()

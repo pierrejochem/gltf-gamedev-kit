@@ -1,18 +1,65 @@
 # Netcode
 
+Functions in backticks: `scripts/game_core.py` (`reconcile`, `History`) and
+`scripts/game_systems.py` (the rest).
+
 | Model | For | Cost |
 |---|---|---|
 | Authoritative server + prediction + interpolation | shooters, action | server hosting, lag compensation |
 | Rollback (GGPO style) | fighting, few players | determinism, resimulation budget |
-| Deterministic lockstep | RTS | determinism, input delay |
-| Turn / event based | cards, strategy | simplest |
+| Deterministic lockstep | RTS, many units | determinism, input delay |
+| Relayed / host authority | co-op, casual | host advantage, host migration |
+| Turn or event based | cards, strategy | simplest |
 
-Shooter recipe
-1. Server owns state; clients send inputs with sequence numbers.
-2. Client predicts its own movement; on a snapshot, `reconcile` (replay unacknowledged inputs).
-3. Other players rendered about two snapshots in the past, interpolated.
-4. Hits: server rewinds targets to the shooter's view time (`History`), capped (e.g. 200 ms).
-5. UDP with own reliability per message class, or WebRTC / WebTransport in browsers.
-6. Delta-compressed, quantized snapshots; interest management by distance and visibility.
-7. Never trust the client: validate speed, fire rate, line of sight; do not send hidden enemies.
-8. Test with added latency, jitter and loss from the first week.
+## Shooter recipe
+1. Server owns state and runs a fixed tick (30-60 Hz; 20-30 Hz snapshots to clients are common).
+2. Clients send inputs with sequence numbers, several per packet so one lost packet costs nothing.
+3. The client predicts its own movement at once; on each snapshot it rewinds to the server
+   state and replays unacknowledged inputs (`reconcile`). Smooth small corrections visually.
+4. Other players are drawn in the past, interpolated between snapshots (`History`,
+   `interpolation_delay`: usually two snapshot intervals plus jitter).
+5. Hits: the server rewinds targets to what the shooter saw (shooter's time minus latency and
+   interpolation delay), capped at about 200 ms so high-ping players cannot shoot far into the past.
+6. Never trust the client: validate speed, fire rate, ammo, line of sight; rate-limit commands
+   (`TokenBucket`); do not send enemies the client cannot see.
+
+## Time
+Estimate the clock offset with request/response timestamps (`clock_offset`), keep the samples
+with the smallest round trip, and adjust the client clock gradually. Run the client slightly
+ahead of the server so inputs arrive just before the tick that needs them.
+
+## Bandwidth
+- Quantize: positions to a known range and precision (`quantize`), rotations as smallest-three
+  (`quat_pack`: 32 bits instead of 128), velocities coarser than positions.
+- Delta-encode against the last snapshot the client acknowledged (`delta_encode`).
+- Interest management: send what is near, visible or important; update far entities less often.
+- Estimate early: `bandwidth_kbps(entities, bits_per_entity, snapshot_hz)`. Keep packets under
+  about 1200 bytes to avoid fragmentation.
+
+## Transport
+| Transport | Where | Note |
+|---|---|---|
+| UDP with own reliability layer (ENet, GameNetworkingSockets, yojimbo) | native | per-message choice: unreliable for state, reliable-ordered for events |
+| WebRTC data channels | browsers, peer to peer | needs signalling and STUN/TURN servers |
+| WebTransport | browsers to server | unreliable datagrams over HTTP/3; check browser support |
+| WebSocket | browsers | TCP: one lost packet delays everything behind it; fine for slow-paced games |
+
+State (positions) goes unreliable: the next snapshot replaces it. Events (hit, death, chat) go reliable.
+
+## Rollback and lockstep
+Need a fully deterministic simulation: fixed tick, fixed-point or carefully identical floating
+point, seeded randomness, ordered iteration. Send inputs only. Rollback keeps recent states,
+resimulates when a late input arrives, and hides corrections; budget for resimulating about
+8 frames within one frame. Detect desyncs by exchanging state checksums.
+
+## Godot and web notes
+- Godot: high-level multiplayer with `MultiplayerSpawner` and `MultiplayerSynchronizer`, RPCs
+  with `@rpc`; transports ENet, WebSocket and WebRTC. Prediction, reconciliation and lag
+  compensation are not built in: write them or use an add-on.
+- Browser games: an authoritative Node or native server with WebSocket is the simple start;
+  move to WebTransport or WebRTC when head-of-line blocking hurts.
+
+## Operations
+Dedicated servers per region, matchmaking by latency, reconnect to a running match, protocol
+version check on connect, server-side logging of suspicious input. Test with artificial
+latency (100-200 ms), jitter and 2-5% loss from the first week, not at the end.

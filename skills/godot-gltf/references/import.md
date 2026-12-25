@@ -1,5 +1,8 @@
 # Editor import (Godot docs: tutorials/assets_pipeline)
 
+Verified by importing test files in Godot 4.8: -col, -colonly, -noimp, the loop rule, and that
+runtime loading (GLTFDocument) applies none of them.
+
 ## Orientation
 Godot is right-handed, Y-up; camera forward is -Z, asset front is +Z (same as glTF).
 For characters use `look_at(target, Vector3.UP, true)` (use_model_front) and `Vector3.MODEL_*`.
@@ -14,7 +17,7 @@ For characters use `look_at(target, Vector3.UP, true)` (use_model_front) and `Ve
 | -navmesh | navigation mesh |
 | -rigid | RigidBody3D |
 | -vehicle / -wheel | VehicleBody3D / VehicleWheel3D |
-| loop, cycle (start or end of clip name, no hyphen) | looping animation |
+| clip name starts or ends with loop or cycle, any case (`walk-loop`, `runloop`, `loop_idle`) | looping animation; a separated ending is removed (`walk-loop` becomes `walk`). Trap: a clip called `Loopy` loops too |
 | material -alpha / -vcol | alpha transparency / vertex colour as albedo |
 
 Disable with `nodes/use_name_suffixes` or `nodes/use_node_type_suffixes`.

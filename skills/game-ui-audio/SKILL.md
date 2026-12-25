@@ -1,24 +1,29 @@
 ---
 name: game-ui-audio
-description: Use when building or reviewing HUD, menus, settings, touch or gamepad navigation, game sound, music, mixing or audio feedback.
+description: Use when building or reviewing game HUD, menus, settings screens, touch or gamepad navigation, world markers, localization, or game sound - mixing, volume sliders, 3D audio, music transitions, clicks, pops or missing sound in browsers.
 ---
 
 # UI and audio
 
-## HUD and menus
-- Show what a decision needs now; put the rest away.
-- UI reads game state and sends intents; it never owns rules.
-- Anchor to safe areas; test 16:9, 21:9, 4:3 and a phone.
-- Every screen works with mouse, keyboard, gamepad and touch where supported; visible focus, and a
-  way back.
-- Touch targets about 9 mm or larger; no essential hover-only information.
-- Strings in tables; leave room for longer languages.
-- Pause, settings and quit are reachable; settings persist.
+| Need | File |
+|---|---|
+| HUD, menus, scaling, focus, markers, text, accessibility | references/ui.md |
+| Mixing, 3D sound, music, browser and Godot audio | references/audio.md |
+| The math as tested code | scripts/ui_audio.py (`python3 scripts/selftest.py`) |
 
-## Audio
-- Buses: master, music, effects, voice, UI, each with a slider.
-- Unlock audio on the first user gesture in browsers.
-- Vary repeated sounds (several samples, small pitch and volume changes).
-- Limit voices with priorities; duck music under dialogue.
-- Sync footsteps and reloads to animation events.
-- Anything important heard must also be visible, and the reverse.
+## UI rules
+- Show what the next decision needs; put the rest one step away.
+- UI reads game state and sends intents. It never owns rules.
+- Design at one reference size, scale to fit, anchor to safe areas; test 16:9, 21:9, 4:3 and a phone.
+- Every screen works with each supported input: mouse, keyboard, gamepad, touch. Visible focus,
+  and a way back from everywhere.
+- Text from string tables, with room for about 35% longer translations.
+- Pause, settings and quit are always reachable; settings persist.
+
+## Audio rules
+- Buses: master, music, effects, voice, UI, each with a slider mapped to decibels.
+- Browsers start audio suspended: resume on the first user gesture.
+- Vary repeated sounds (several takes, small pitch and level changes).
+- Limit voices by priority; duck music under dialogue.
+- Trigger footsteps and reloads from animation events, not timers.
+- Anything important that is heard is also shown, and the reverse.

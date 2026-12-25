@@ -8,3 +8,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/validate_kit.py
+  godot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the GDScript tests in Godot 4.8
+        run: |
+          curl -sSfL -o godot.zip https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
+          unzip -q godot.zip
+          python3 tools/test_godot.py --godot "$PWD/Godot_v4.8-stable_linux.x86_64"

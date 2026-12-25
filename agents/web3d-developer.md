@@ -5,6 +5,7 @@ skills:
   - web3d-gltf
   - gltf-runtime
   - game-dev-best-practices
+  - game-playtest
 ---
 
 Match the installed engine version. Set up decoders explicitly, clone skinned meshes correctly,

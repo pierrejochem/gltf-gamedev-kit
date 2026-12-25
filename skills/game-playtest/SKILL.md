@@ -1,40 +1,47 @@
 ---
 name: game-playtest
-description: Use after any change the player can see or feel, and before saying a game feature works or a build is ready. Runs the game, drives input, captures screenshots and logs as evidence.
+description: Use after any change a player can see, hear or feel, and before saying that a game feature works, a bug is fixed or a build is ready. Also when a Godot or browser game needs an automated smoke test.
 ---
 
 # Playtest with evidence
 
-Rule: a visible change is not done until the game has run and you have looked at the result.
-Running the game executes project code; get the user's OK in a repository you do not trust.
+A visible change is not done until the game has run and you have looked at the result.
+Reading code is not a playtest. Running a game executes its code: in a repository you do not
+trust, get the user's OK first.
 
-## Web games
-Start the dev server, then, from the project folder, run this skill's script by its full path
-(needs `npm i -D playwright` and a Chrome or Chromium):
-```
-node scripts/web_smoke.mjs http://localhost:5173 --out .claude/playtest --keys KeyW,Space
-```
-It fails on page errors, console errors, a blank canvas or input that changes nothing. Then open the
-screenshots yourself: the script cannot judge whether it looks right. Also test a phone viewport
-(`--size 390x760`).
+| Need | File |
+|---|---|
+| Godot: verified commands, input simulation, screenshots, unit tests | references/godot.md |
+| Browser games: smoke test options, test hooks, phone viewports | references/web.md |
 
-## Godot
+## Godot 4
 ```
-godot --headless --path . --import
-godot --headless --path . --check-only --script res://path/to/script.gd
-godot --path . --quit-after 600            # run 600 iterations, read the log
+python3 scripts/godot_playtest.py PROJECT --actions move_forward --watch Player:position
 ```
-Headless has no picture: for visual checks run windowed and capture
-`get_viewport().get_texture().get_image().save_png("user://shot.png")`.
+Imports the project, loads every script, scene and shader, runs the main scene, holds the
+actions, saves `before.png` and `input.png`, and fails on engine errors, a blank picture or a
+watched property that did not change. Evidence goes to `PROJECT/.claude/playtest/`.
 
-## Make games testable
-Seeded random numbers, a debug command to jump to a state, a fixed time step, readable state for
-tests (position, current clip). Remove or gate hooks in release builds.
+## Browser games
+Start the dev server, then from the project folder (needs `npm i -D playwright` and Chrome or Chromium):
+```
+node /path/to/this/skill/scripts/web_smoke.mjs http://localhost:5173 --keys KeyW --expr "game.player.position.z"
+```
+Fails on page errors, console errors, failed requests, a blank canvas, or input that changed nothing.
 
-## Break it
-Hold opposite keys, spam jump, pause during actions, resize, alt-tab, lose focus mid-input, reload
-during a save, run at 30 and 144 fps.
+## Then look
+Open the screenshots. The scripts prove the game runs and responds; only looking shows whether
+it is right: orientation, scale, lighting, clipping, UI overlap, animation pose.
+
+## Make the game testable
+Seeded random numbers, a fixed time step, a debug way to jump to any state, and state that
+tests can read (position, health, current animation). Keep these hooks out of release builds.
+
+## Try to break it
+Opposite keys together, jump spam, pause mid-action, resize, lose focus while a key is held,
+reload during a save, 30 and 144 fps, very long and very short frames.
 
 ## Report
 | Check | Result | Evidence |
-State plainly what was not run. A passing script is not proof of good feel.
+|---|---|---|
+Say plainly what was not run. A passing script is not proof of good feel: that needs a person.

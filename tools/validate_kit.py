@@ -33,6 +33,16 @@ for p in glob.glob('.claude-plugin/*.json'): json.load(open(p))
 for t in sorted(glob.glob('skills/*/scripts/selftest.py')):
     r = subprocess.run([sys.executable, 'selftest.py'], cwd=os.path.dirname(t), capture_output=True, text=True,
                        env={**os.environ, 'PYTHONDONTWRITEBYTECODE': '1'})
-    if r.returncode: errors.append(f'{t}: {r.stderr.strip()[-200:]}')
+    if r.returncode: errors.append(f'{t}: {r.stderr.strip()[-300:]}')
+for script in glob.glob('skills/*/scripts/*.py'):
+    try: compile(open(script, encoding='utf-8').read(), script, 'exec')
+    except SyntaxError as e: errors.append(f'{script}: {e}')
+import shutil
+if shutil.which('node'):
+    for script in glob.glob('skills/*/scripts/*.mjs'):
+        r = subprocess.run(['node', '--check', script], capture_output=True, text=True)
+        if r.returncode: errors.append(f'{script}: {r.stderr.strip()[-200:]}')
+for gd in glob.glob('skills/**/*.gd', recursive=True):
+    if any(line.startswith(' ') for line in open(gd, encoding='utf-8')): errors.append(f'{gd}: indent with tabs')
 print('\n'.join(errors) or f'OK: {len(skills)} skills, {len(glob.glob("agents/*.md"))} agents, {len(glob.glob("commands/*.md"))} commands')
 sys.exit(1 if errors else 0)

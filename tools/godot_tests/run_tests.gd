@@ -1,0 +1,153 @@
+extends SceneTree
+# Exercises the GDScript shipped in skills/godot-gltf/assets/gdscript and the documented glTF calls.
+# Run through tools/test_godot.py, which copies those scripts into this project first.
+var failures := 0
+
+func check(ok: bool, what: String) -> void:
+	print(("ok    " if ok else "FAIL  ") + what)
+	if not ok:
+		failures += 1
+
+func _initialize() -> void:
+	await process_frame
+	for action in ["move_left", "move_right", "move_forward", "move_back", "jump", "sprint"]:
+		InputMap.add_action(action)
+	var world := Node3D.new()
+	root.add_child(world)
+	var floor_body := StaticBody3D.new()
+	var floor_shape := CollisionShape3D.new()
+	floor_shape.shape = BoxShape3D.new()
+	floor_shape.shape.size = Vector3(100, 1, 100)
+	floor_body.add_child(floor_shape)
+	floor_body.position.y = -0.5
+	world.add_child(floor_body)
+	var wall := StaticBody3D.new()
+	var wall_shape := CollisionShape3D.new()
+	wall_shape.shape = BoxShape3D.new()
+	wall_shape.shape.size = Vector3(10, 4, 1)
+	wall.add_child(wall_shape)
+	wall.position = Vector3(0, 2, -20)
+	world.add_child(wall)
+
+	# --- first-person controller ---
+	var player := CharacterBody3D.new()
+	var capsule := CollisionShape3D.new()
+	capsule.shape = CapsuleShape3D.new()
+	capsule.position.y = 1.0
+	player.add_child(capsule)
+	var head := Node3D.new()
+	head.name = "Head"
+	head.position.y = 1.6
+	head.add_child(Camera3D.new())
+	player.add_child(head)
+	player.set_script(load("res://kit/fps_controller.gd"))
+	player.position.y = 0.2
+	world.add_child(player)
+	for i in 30:
+		await physics_frame
+	check(player.is_on_floor(), "controller lands on the floor")
+	Input.action_press("move_forward")
+	for i in 60:
+		await physics_frame
+	check(absf(player.velocity.length() - 5.0) < 0.05 and player.position.z < -4.0, "walks forward (-Z) at walk speed: %.2f m/s" % player.velocity.length())
+	Input.action_press("sprint")
+	for i in 30:
+		await physics_frame
+	check(absf(player.velocity.length() - 8.0) < 0.05, "sprints at sprint speed")
+	Input.action_release("sprint")
+	Input.action_release("move_forward")
+	for i in 30:
+		await physics_frame
+	check(player.velocity.length() < 0.01, "stops when input is released")
+	Input.action_press("jump")
+	var top := 0.0
+	for i in 90:
+		await physics_frame
+		top = maxf(top, player.position.y)
+		if i == 2:
+			Input.action_release("jump")
+	check(absf(top - 1.1) < 0.08, "jump apex matches jump_height: %.3f m" % top)
+	check(player.is_on_floor(), "lands again")
+	player.look(Vector2(PI / 2.0, 10.0))
+	check(absf(head.rotation.x + deg_to_rad(89.0)) < 1e-4 and absf(player.rotation.y + PI / 2.0) < 1e-4, "look turns the body and clamps the pitch")
+	player.rotation.y = 0.0
+	head.rotation.x = 0.0
+
+	# --- hitscan ---
+	await physics_frame
+	var hit: Dictionary = Hitscan.fire(head, 100.0, 0xFFFFFFFF, [player.get_rid()])
+	check(hit.get("collider") == wall and absf(hit.position.z + 19.5) < 0.01, "hitscan hits the wall in front")
+	check(Hitscan.fire(head, 5.0, 0xFFFFFFFF, [player.get_rid()]).is_empty(), "hitscan misses beyond its range")
+
+	# --- saves ---
+	var path := "user://kit_test_slot.sav"
+	for stale in [path, path + ".bak", path + ".tmp"]:
+		if FileAccess.file_exists(stale):
+			DirAccess.remove_absolute(stale)
+	check(SaveGame.load_save(path).is_empty(), "missing save loads as empty")
+	check(SaveGame.save(path, {"hp": 5}) == OK and SaveGame.save(path, {"hp": 9, "name": "Ünï"}) == OK, "save twice")
+	var data := SaveGame.load_save(path)
+	check(data.get("hp") == 9.0 and data.get("name") == "Ünï" and data.get("version") == 1.0, "save loads back")
+	var damaged := FileAccess.open(path, FileAccess.WRITE)
+	damaged.store_string("not a save")
+	damaged.close()
+	check(SaveGame.load_save(path).get("hp") == 5.0, "damaged save falls back to the backup")
+
+	# --- audio ---
+	GameAudio.set_bus_volume(&"Master", 0.5)
+	check(absf(AudioServer.get_bus_volume_db(0) + 20.0) < 1e-4 and not AudioServer.is_bus_mute(0), "slider 0.5 = -20 dB")
+	GameAudio.set_bus_volume(&"Master", 0.0)
+	check(AudioServer.is_bus_mute(0), "slider 0 mutes")
+	GameAudio.set_bus_volume(&"Master", 1.0)
+	var streams: Array[AudioStream] = [AudioStreamGenerator.new(), AudioStreamGenerator.new()]
+	check(GameAudio.varied(streams).streams_count == 2, "randomizer holds every take")
+
+	# --- runtime glTF load, locomotion blend, export ---
+	var doc := GLTFDocument.new()
+	var state := GLTFState.new()
+	var err := doc.append_from_file("res://raw/character.gltf", state)
+	var character: Node = doc.generate_scene(state) if err == OK else null
+	check(character != null, "GLTFDocument loads a GLB at runtime")
+	if character:
+		world.add_child(character)
+		var anim: AnimationPlayer = character.find_children("*", "AnimationPlayer", true, false)[0]
+		var clips := anim.get_animation_list()
+		check(clips.size() >= 3, "clips found: %s" % [clips])
+		var tree := LocomotionTree.build(anim, &"Idle", &"Walk", &"Run", 1.5, 4.5)
+		var skeleton: Skeleton3D = character.find_children("*", "Skeleton3D", true, false)[0]
+		tree.set("parameters/blend_position", 0.0)
+		for i in 10:
+			await process_frame
+		var pose_idle := skeleton.get_bone_global_pose(skeleton.get_bone_count() - 1)
+		tree.set("parameters/blend_position", 4.5)
+		for i in 10:
+			await process_frame
+		check(not pose_idle.is_equal_approx(skeleton.get_bone_global_pose(skeleton.get_bone_count() - 1)), "blend position changes the pose")
+		var out_doc := GLTFDocument.new()
+		var out_state := GLTFState.new()
+		check(out_doc.append_from_scene(character, out_state) == OK and out_doc.write_to_filesystem(out_state, "user://kit_test_out.glb") == OK, "scene exports to GLB")
+		var front := Node3D.new()
+		world.add_child(front)
+		front.look_at(Vector3(0, 0, 5), Vector3.UP, true)
+		check((front.global_basis * Vector3.MODEL_FRONT).is_equal_approx(Vector3(0, 0, 1)), "look_at with use_model_front points the model's +Z at the target")
+
+	# --- threaded scene loading ---
+	var packed := PackedScene.new()
+	var probe := Node3D.new()
+	probe.name = "Probe"
+	packed.pack(probe)
+	ResourceSaver.save(packed, "user://kit_test_scene.tscn")
+	var loader := SceneLoader.new()
+	root.add_child(loader)
+	var got := []
+	loader.finished.connect(func(scene: PackedScene) -> void: got.append(scene))
+	loader.failed.connect(func(p: String) -> void: got.append(p))
+	loader.start("user://kit_test_scene.tscn")
+	for i in 120:
+		await process_frame
+		if not got.is_empty():
+			break
+	check(got.size() == 1 and got[0] is PackedScene and got[0].instantiate().name == "Probe", "threaded load delivers the scene")
+
+	print("GODOT_TESTS ", "FAILED %d" % failures if failures else "PASSED")
+	quit(1 if failures else 0)

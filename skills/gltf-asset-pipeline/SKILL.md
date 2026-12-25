@@ -49,3 +49,9 @@ Texture GPU memory: width*height*4*1.33 bytes for RGBA8 with mips (2048^2 = 22 M
 
 ## Gate in CI
 Fail on: validator errors, `compat` blocking entries, budget overruns, missing expected clip names.
+```bash
+python3 -I scripts/check_assets.py assets/models --max-tris 60000 --max-draws 8 --max-texture 2048 \
+  --max-texture-mb 64 --max-joints 64 --forbid KHR_draco_mesh_compression --require-clips idle,walk
+```
+It reads GLB and glTF (embedded, data-URI and side-file images; PNG, JPEG, WebP, KTX2 sizes),
+counts triangles and draw calls per scene instance, and exits 1 on any overrun. `--json` for tools.
