@@ -61,7 +61,8 @@ More, for single agents and for agent teams: [example prompts](https://pierrejoc
 Issues and pull requests are welcome. Run `python3 tools/validate_kit.py` first: it checks every
 skill, agent and command, the token budget, the website links and all self-tests.
 History: [CHANGELOG.md](CHANGELOG.md). A release is a tag `vX.Y.Z` that matches the plugin version;
-pushing it publishes the release with its changelog section.
+pushing it, or creating it with "Draft a new release" on GitHub, publishes
+the release. Empty notes are filled from the changelog section.
 
 ## License
 

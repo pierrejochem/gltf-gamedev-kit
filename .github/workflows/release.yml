@@ -14,9 +14,18 @@ jobs:
           version="$(python3 -c "import json; print(json.load(open('.claude-plugin/plugin.json'))['version'])")"
           test "v$version" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME does not match plugin version $version"; exit 1; }
       - run: python3 tools/validate_kit.py
-      - name: Publish the release with its changelog section
+      - name: Publish the release, or complete one made in the GitHub UI
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           awk -v v="## ${GITHUB_REF_NAME#v}" '$0 == v {on = 1; next} /^## / {on = 0} on' CHANGELOG.md > notes.md
-          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md
+          if body="$(gh release view "$GITHUB_REF_NAME" --json body --jq .body 2>/dev/null)"; then
+            # "Draft a new release" already created it: keep hand-written notes, fill empty ones.
+            if [ -z "$(printf '%s' "$body" | tr -d '[:space:]')" ]; then
+              gh release edit "$GITHUB_REF_NAME" --notes-file notes.md
+            else
+              echo "release $GITHUB_REF_NAME already exists with notes, leaving it unchanged"
+            fi
+          else
+            gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md
+          fi
