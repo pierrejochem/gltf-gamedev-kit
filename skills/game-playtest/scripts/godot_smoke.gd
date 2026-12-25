@@ -4,7 +4,7 @@ extends SceneTree
 #                            --watch NodePath:property[:subproperty] (use . for the scene root) --out /abs/dir
 func _initialize() -> void:
 	var a := _args()
-	var result := {"failures": [], "actions": []}
+	var result := {"failures": [], "setup": [], "actions": []}  # setup = the test was asked wrongly
 	await process_frame
 	var scene: String = a.get("scene", ProjectSettings.get_setting("application/run/main_scene", ""))
 	if scene == "" or change_scene_to_file(scene) != OK:
@@ -25,7 +25,9 @@ func _initialize() -> void:
 			Input.action_press(action)
 			result.actions.append(action)
 		else:
-			result.failures.append("unknown input action '%s'" % action)
+			var known := InputMap.get_actions().filter(func(n: StringName) -> bool: return not String(n).begins_with("ui_"))
+			result.setup.append("unknown input action '%s'. Project actions: %s" % [action, known])
+	print("PLAYTEST_INPUT_START")
 	for i in int(a.get("frames", "60")):
 		await physics_frame
 	var after: Image = await _shot(out.path_join("input.png")) if visual else null
@@ -34,8 +36,8 @@ func _initialize() -> void:
 	result["watch_after"] = str(_read(watch))
 	if watch != "":
 		if _read(watch) == null:
-			result.failures.append("watch target '%s' not found" % watch)
-		elif result.watch_before == result.watch_after:
+			result.setup.append("watch target '%s' not found. Use NodePath:property, '.' for the scene root, e.g. Player:position or .:score. %s" % [watch, _candidates()])
+		elif result.watch_before == result.watch_after and not result.actions.is_empty():
 			result.failures.append("input did not change %s" % watch)
 	if visual:
 		result["colours"] = _colours(after)
@@ -52,7 +54,7 @@ func _initialize() -> void:
 
 func _finish(result: Dictionary) -> void:
 	print("PLAYTEST_RESULT ", JSON.stringify(result))
-	quit(1 if not result.failures.is_empty() else 0)
+	quit(2 if not result.setup.is_empty() else 1 if not result.failures.is_empty() else 0)
 
 func _args() -> Dictionary:
 	var d := {}
@@ -72,6 +74,18 @@ func _read(watch: String) -> Variant:
 	if node == null:
 		node = current_scene.find_child(parts[0], true, false)
 	return node.get_indexed(parts[1]) if node else null
+
+func _candidates() -> String:
+	var nodes: Array[String] = []
+	for node in current_scene.find_children("*", "Node3D", true, false).slice(0, 20):
+		nodes.append(String(current_scene.get_path_to(node)))
+	var variables: Array[String] = []
+	var script: Script = current_scene.get_script()
+	if script:
+		for property in script.get_script_property_list():
+			if property.type == TYPE_OBJECT:
+				variables.append(".:" + property.name)
+	return "3D nodes in the scene: %s. Object variables on the root script: %s" % [nodes, variables]
 
 func _shot(path: String) -> Image:
 	await RenderingServer.frame_post_draw

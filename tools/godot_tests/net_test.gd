@@ -52,9 +52,10 @@ func _initialize() -> void:
 			worst = maxi(worst, player.unacknowledged())
 			await physics_frame
 		var predicted := player.position.z
-		for i in 60:
+		for i in 60:  # standing still: a client still sends an input every tick, so acknowledgements keep flowing
+			player.local_input(Vector2.ZERO)
 			await physics_frame
-		var ok := absf(predicted + 10.0) < 0.01 and absf(player.position.z + 10.0) < 0.01 and player.unacknowledged() == 0
+		var ok := absf(predicted + 10.0) < 0.01 and absf(player.position.z + 10.0) < 0.01 and player.unacknowledged() < 30
 		print("NET_CLIENT ", "PASS" if ok else "FAIL", " predicted=%.3f settled=%.3f worst_unacked=%d" % [predicted, player.position.z, worst])
 		for i in 60:  # a cheating client sends five inputs per tick
 			for j in 5:

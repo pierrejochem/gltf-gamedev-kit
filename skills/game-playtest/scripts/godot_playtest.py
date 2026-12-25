@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Import, load-check and smoke-run a Godot 4 project; exit 1 on any failure. Stdlib only.
 usage: python3 godot_playtest.py PROJECT_DIR [--godot BIN] [--actions a,b] [--watch Node:property]
-       [--scene res://x.tscn] [--frames 60] [--out DIR] [--software] [--skip-import]
+       [--scene res://x.tscn] [--frames 60] [--warmup 30] [--out DIR] [--software] [--skip-import]
+Exit 0 pass, 1 the game failed a check, 2 the test was set up wrongly (unknown action or watch target).
 Running a project executes its code: only use it on projects you trust."""
-import argparse, json, os, re, shutil, subprocess, sys
+import argparse, collections, json, os, re, shutil, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ERROR_LINE = re.compile(r'^\s*(SCRIPT ERROR|SHADER ERROR|ERROR|USER ERROR|USER SCRIPT ERROR):')
@@ -28,7 +29,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('project'); ap.add_argument('--godot', default=os.environ.get('GODOT'))
     ap.add_argument('--actions', default=''); ap.add_argument('--watch', default='')
-    ap.add_argument('--scene', default=''); ap.add_argument('--frames', default='60')
+    ap.add_argument('--scene', default=''); ap.add_argument('--frames', default='60'); ap.add_argument('--warmup', default='30')
     ap.add_argument('--out', default=''); ap.add_argument('--timeout', type=int, default=300)
     ap.add_argument('--software', action='store_true', help='force the OpenGL renderer (for machines without a GPU)')
     ap.add_argument('--skip-import', action='store_true')
@@ -50,7 +51,9 @@ def main():
         entry = {'step': name, 'exit': code, 'errors': errs[:30], 'error_count': len(errs)}
         if required_marker and required_marker not in log: errs.append('did not finish')
         if code == 124 or (errs and strict) or (code != 0 and not strict):
-            report['failures'].append(f'{name}: {len(errs) or 1} problem(s)')
+            kinds = collections.Counter(errs)
+            report['failures'].append(f'{name}: ' + ('; '.join(f'{n}x {e}' for e, n in kinds.most_common(3)) or 'did not finish'))
+        entry['errors'] = [f'{n}x {e}' for e, n in collections.Counter(errs).most_common(10)]
         report['steps'].append(entry)
         return code, log
 
@@ -68,7 +71,7 @@ def main():
     if a.software and '--headless' not in visual: visual += ['--rendering-driver', 'opengl3']
     visual += ['--audio-driver', 'Dummy']
     step('load_all', visual + ['--script', os.path.join(HERE, 'godot_load_all.gd')], 'LOAD_ALL_DONE')
-    user = ['--out', out, '--frames', a.frames]
+    user = ['--out', out, '--frames', a.frames, '--warmup', a.warmup]
     for k in ('actions', 'watch', 'scene'):
         if getattr(a, k): user += ['--' + k, getattr(a, k)]
     code, log = step('smoke', visual + ['--script', os.path.join(HERE, 'godot_smoke.gd'), '--'] + user)
@@ -76,11 +79,14 @@ def main():
     if m:
         report['smoke'] = json.loads(m.group(1))
         report['failures'] += ['smoke: ' + f for f in report['smoke'].get('failures', [])]
+        report['setup_errors'] = report['smoke'].get('setup', [])
+        before, _, during = log.partition('PLAYTEST_INPUT_START')
+        report['smoke']['errors_before_input'] = len(errors(before)); report['smoke']['errors_during_input'] = len(errors(during))
     else:
         report['failures'].append('smoke: no result (crash or timeout), see smoke.log')
     report['evidence'] = out
     with open(os.path.join(out, 'report.json'), 'w') as f: json.dump(report, f, indent=2)
     print(json.dumps(report, indent=2))
-    return 1 if report['failures'] else 0
+    return 2 if report.get('setup_errors') else 1 if report['failures'] else 0
 
 if __name__ == '__main__': sys.exit(main())

@@ -1,5 +1,8 @@
 # Engine recipes. Check the API against the installed version.
 
+The three.js, Babylon.js and PlayCanvas snippets below ran in Chrome with three r188,
+Babylon.js 9.40 and PlayCanvas 2.25 (load a rigged GLB, add it to the scene, start a clip).
+
 ## three.js
 ```js
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -29,7 +32,10 @@ const container = await LoadAssetContainerAsync('hero.glb', scene);
 container.addAllToScene();                    // or instantiateModelsToScene() per copy
 container.animationGroups.find(a => a.name === 'Walk')?.start(true);
 ```
-Babylon is left-handed by default: the loader adds a `__root__` node doing the conversion.
+With a bundler the import is `'@babylonjs/loaders/glTF'`; with a browser import map and no bundler
+write the file: `'@babylonjs/loaders/glTF/index.js'`.
+Babylon is left-handed by default: the loader adds a `__root__` node doing the conversion
+(measured: scaling 1, 1, -1 and a 180 degree turn).
 Keep it, or set `scene.useRightHandedSystem = true` before loading.
 
 ## PlayCanvas

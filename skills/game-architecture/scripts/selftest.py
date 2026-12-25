@@ -299,4 +299,9 @@ assert pick_spawn(arena, [(7, 4), (8, 4)], [(6, 4)]) == (8, 4)                  
 hm = Heatmap(1.0)
 for x, y in [(7.2, 4.1), (7.8, 4.9), (7.5, 4.5), (2.5, 2.5)]: hm.add(x, y)
 assert hm.hotspots(1) == [((7, 4), 3.0)] and hm.normalized()[(2, 2)] == 1 / 3 and (1, 1) in hm.unused(arena)
+from simulate import duel, matchmaking
+wins = lambda x, y: sum(duel(x, y, s) == 'a' for s in range(60)) / 60
+assert wins('hard', 'normal') > 0.8 and wins('normal', 'easy') > 0.8 and 0.3 < wins('normal', 'normal') < 0.7   # levels are ordered, mirror is even
+busy, quiet = matchmaking(60, minutes=20), matchmaking(4, minutes=20)
+assert busy[0] < quiet[0] and busy[2] < quiet[2]                                      # more players: shorter waits, closer matches
 print("online, bots and level checks passed")

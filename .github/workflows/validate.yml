@@ -17,3 +17,4 @@ jobs:
           curl -sSfL -o godot.zip https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
           unzip -q godot.zip
           python3 tools/test_godot.py --godot "$PWD/Godot_v4.8-stable_linux.x86_64"
+          python3 tools/test_godot.py --godot "$PWD/Godot_v4.8-stable_linux.x86_64" --lag

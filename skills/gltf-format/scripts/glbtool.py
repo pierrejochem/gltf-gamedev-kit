@@ -348,7 +348,8 @@ def compat(m, engine):
 
 
 def main(argv):
-    if len(argv) < 2:
+    need = {"compat": 3, "dump": 3, "pack": 3, "unpack": 3}
+    if len(argv) < 2 or "--help" in argv or "-h" in argv or len(argv) < need.get(argv[0], 2):
         print(__doc__)
         return 2
     cmd, model = argv[0], Model(argv[1])

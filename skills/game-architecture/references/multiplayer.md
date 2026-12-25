@@ -31,6 +31,16 @@ next host by connection quality, transfer authority, replay from the last agreed
 - Teams: balance rating sums (`balance_teams`), split parties fairly, avoid stacking.
 - Fill with bots when the queue is thin (see bots.md) and say so.
 - Measure: queue time, match quality (predicted win chance near 50%), ping, early quits.
+- Simulated with the default window (`python3 scripts/simulate.py matchmaking`, 1v1, ratings 1500 +- 300):
+
+  | Players joining per minute | Mean wait | 95% wait | Mean rating gap | Matches above 65% win chance |
+  |---|---|---|---|---|
+  | 2 | 37 s | 137 s | 154 | 59% |
+  | 20 | 9 s | 30 s | 82 | 27% |
+  | 200 | 2 s | 7 s | 34 | 2% |
+
+  Small populations get fast but lopsided matches with these defaults: lower `growth` to trade
+  waiting time for fairness, or fill with bots. Rerun with your own population and team size.
 
 ## Servers
 - One process per match, headless build, fixed tick, no rendering. Measure CPU per match at

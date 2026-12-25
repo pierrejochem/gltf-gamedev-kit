@@ -52,6 +52,26 @@ func _initialize() -> void:
   `RENDER_TOTAL_DRAW_CALLS_IN_FRAME`, `OBJECT_COUNT`, `MEMORY_STATIC`.
 - Deterministic runs: `seed(1234)`, fixed physics tick, no reliance on wall-clock time.
 
+## Traps in test scripts
+- Under `--headless` the `RenderingServer.frame_pre_draw` and `frame_post_draw` signals never
+  fire: awaiting them hangs. Check `DisplayServer.get_name() != "headless"` first.
+- `physics_frame` fires before the nodes' `_physics_process` of that tick, so a value read right
+  after the await is one tick old. A rendered frame can contain zero or two physics ticks.
+- Scripts with `class_name` resolve only after one `--import` run.
+
+## Multiplayer
+`godot_playtest.py` runs one process. For a networked game start the processes yourself:
+```
+godot --headless --path P -- --server &                                   # your game's own arguments
+python3 scripts/lag_proxy.py 7778 7777 --delay-ms 75 --jitter-ms 20 --loss 0.03 &
+godot --headless --path P --script res://tests/client_probe.gd -- --port 7778   # one per player
+```
+Each probe drives input, prints what it measured and quits with its own exit code; the server
+needs an end condition too. Compare final positions between server and clients, check that the
+own player moves on the first tick, and send several packets when testing a rejection (one
+unreliable packet can simply be lost). Stop every process you started. A two-process example:
+`tools/godot_tests/net_test.gd` in the kit's repository.
+
 ## Unit tests
 GUT and GdUnit4 are the common add-ons (install under `addons/`; check their docs for the
 command line of the installed version). For a small project, plain SceneTree scripts like the
@@ -59,4 +79,5 @@ one above, one per feature, with `quit(1)` on failure are enough for CI.
 
 ## CI
 Download the engine build that matches `config/features` in project.godot, run `--import`,
-then the test scripts headless. Cache the `.godot` folder between runs. Never commit `.godot`.
+then the test scripts headless. Cache the `.godot` folder between runs. Never commit `.godot`; do commit the `.uid` files next to
+scripts. Add `.claude/playtest/` to `.gitignore`.

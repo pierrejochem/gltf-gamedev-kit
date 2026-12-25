@@ -43,6 +43,10 @@ do not track through smoke or walls, miss the first shot on a surprise.
 | Memory (s) | 3 | 6 | 10 |
 
 Starting values. Human visual reaction is roughly 0.2-0.3 s, so nothing below about 0.2.
+Simulated duels (`python3 scripts/simulate.py duels`, two strafing bots at 20 m, 300 each): hard
+beats normal 97%, normal beats easy 96%, equal levels split evenly. The three presets are
+therefore far apart: offer steps in between with `lerp_skill`, and rerun the simulation with
+your weapon damage, fire rate and distances after changing any parameter.
 Difficulty also changes decisions: easy bots reload in the open, push alone and forget flanks;
 hard bots use cover, trade, and play the objective. Never scale difficulty with extra health or
 damage in a mode where bots replace players.

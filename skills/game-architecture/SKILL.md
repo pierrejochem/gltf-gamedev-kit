@@ -19,7 +19,7 @@ description: Use when designing or reviewing a game system or choosing technolog
 | Cameras, sticks, mouse, aim assist | references/camera-input.md |
 | Saves, settings, migrations | references/saves.md |
 | Rendering, audio, UI, performance, production | references/systems.md |
-| Tested code | scripts/: game_core.py, game_systems.py, game_online.py, game_bots.py, level_tools.py (`python3 scripts/selftest.py`) |
+| Tested code | scripts/: game_core.py, game_systems.py, game_online.py, game_bots.py, level_tools.py, simulate.py (`python3 scripts/selftest.py`) |
 
 ## Method
 1. Pin down: genre, core loop (30 seconds of play), views, players, platforms, team, timeline.

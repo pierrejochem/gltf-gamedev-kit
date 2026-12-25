@@ -1,7 +1,7 @@
 # Godot 4 gameplay scripts
 
 Ready-to-copy files in `assets/gdscript/`. All of them pass `tools/test_godot.py` in the kit's
-repository against Godot 4.8 and 4.4 (25 checks headless, plus a two-process network test).
+repository against Godot 4.8 and 4.4 (29 checks headless, plus a two-process network test, also through a lag proxy).
 
 | File | Gives you | Use |
 |---|---|---|
@@ -12,6 +12,7 @@ repository against Godot 4.8 and 4.4 (25 checks headless, plus a two-process net
 | scene_loader.gd | threaded scene loading with progress signals | add as a node, `start(path)`, connect `finished` |
 | net_session.gd | host or join an ENet session, peer signals | add one node; `host(port)` or `join(address, port)` |
 | net_player.gd | server-authoritative movement with client prediction, reconciliation, input validation and a one-input-per-tick limit | same node path on server and clients; owning client calls `local_input(move)` each physics tick |
+| remote_interpolator.gd | smooth display of other players from received positions | `push(now, position)` on `NetPlayer.snapshot`, `sample(now)` each frame |
 | bot_navigator.gd | NavigationAgent3D that returns a movement direction and signals when stuck | child of the bot body; `go_to(point)`, `next_direction(delta)` |
 | game_audio.gd | volume sliders in decibels, varied one-shot sounds | `GameAudio.set_bus_volume(&"Music", 0.7)` |
 
@@ -37,8 +38,23 @@ repository against Godot 4.8 and 4.4 (25 checks headless, plus a two-process net
   connection status first (see `net_player.gd`).
 - RPC arguments arrive as plain Variants: validate type and size of everything (`_submit`).
 - A SceneTree script has no `multiplayer` property; use `root.multiplayer`.
+- Through `lag_proxy.py` (skill game-playtest; 150 ms round trip, 20 ms jitter, 3% loss each way) the
+  same test passes: prediction stays exact, about 12 inputs are in flight at any time. The owning
+  client must call `local_input` every tick, also when idle, or a lost final acknowledgement is never replaced.
 - `net_player.gd` snaps other players to the latest state. For smooth remote players buffer
   snapshots and interpolate (skill game-architecture, netcode.md).
+
+## Building a multiplayer game from these scripts
+- Layout: dedicated server (`--headless`, calls `host`), every player is a client. As shipped the
+  server cannot also be a player.
+- Spawning is yours to write: name each NetPlayer node by its peer id under one parent; on
+  `peer_joined` the server creates the node, tells the newcomer about existing players and
+  everyone about the newcomer with reliable RPCs; on `peer_left` remove it. Or use MultiplayerSpawner.
+- Own player: predicted position, shown at once. Other players: `RemoteInterpolator`.
+- Handle `NetSession.server_lost`. Call `--import` once after copying scripts with `class_name`.
+- Commit the `.uid` files Godot creates next to scripts; never `.godot/`.
+- Test with a server and two clients as separate processes, through `lag_proxy.py`
+  (skill game-playtest, references/godot.md). Also load skill game-architecture (netcode.md).
 
 ## Patterns
 - Character scene: CharacterBody3D > CollisionShape3D (capsule), Head > Camera3D, and the imported

@@ -78,6 +78,8 @@ wind.customProgramCacheKey = () => 'wind-v1';   // required: otherwise programs 
 - Shader errors go to the browser console: `web_smoke.mjs` (skill game-playtest) fails on them.
 
 ## GLSL ES to WGSL (WebGPU)
+A shader using every row below compiled in Chrome's WebGPU; sampling inside a branch on a varying
+was rejected with "'textureSample' must only be called from uniform control flow".
 | GLSL | WGSL |
 |---|---|
 | `vec3`, `mat4` | `vec3f`, `mat4x4f` |

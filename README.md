@@ -87,18 +87,26 @@ GitHub Actions runs both on each push (Godot 4.8).
 Tested:
 - Algorithms: self-tests in `skills/*/scripts/selftest.py`. glTF math compared with three.js, the
   meshopt decoder with meshoptimizer 1.3, the random generator with the PCG reference output.
-- Godot: the gameplay scripts pass 25 checks in Godot 4.8 and 4.4, plus a network test between two
-  Godot processes (prediction, reconciliation, input flood limit). The glTF import rules, runtime
+- Godot: the gameplay scripts pass 29 checks in Godot 4.8 and 4.4, plus a network test between two
+  Godot processes (prediction, reconciliation, input flood limit), also through 150 ms lag with loss. The glTF import rules, runtime
   loading, the extension example and the sample shader were run in 4.8. `godot_playtest.py` was
   run on a small test project, including broken scripts, scenes and shaders.
 - Web: the three.js shader, audio and cross-fade examples ran in Chrome with three r188. The smoke
   test ran against the model viewer.
 - The repo scan ran on Godot's demo projects; the asset check on Khronos sample models.
 
-Not tested: the agents' behaviour and how well the skills trigger, a full `/learn-game` run,
-Babylon.js and PlayCanvas snippets, the WGSL table, Unreal, Unity and Bevy specifics (engines.md is
-compiled from release notes and documentation as of December 2026), anything on a real phone or with a real GPU.
-Budgets, genre values and tuning numbers are starting points, not standards.
+- Web, continued: the Babylon.js 9.40 and PlayCanvas 2.25 snippets and a WGSL shader covering the
+  GLSL-to-WGSL table ran in Chrome. Bevy 0.20.1 glTF loading was compile-checked.
+- Trial runs by fresh Claude agents following the kit's files (the plugin itself was not installed
+  in those sessions): `/learn-game` on Godot's platformer demo, the playtester on a project with a
+  planted bug (found), and the Godot developer building a two-player online game from the kit's
+  scripts (worked under lag). Their findings are fixed in this version.
+- Bot skill levels and the matchmaking window were simulated (`scripts/simulate.py`); results are in bots.md and multiplayer.md.
+
+Not tested: whether Claude Code picks the right skill from its description in a live session,
+Unreal and Unity specifics (engines.md is compiled from their documentation; nothing was run in
+those engines), real phones, real GPUs and real networks. Budgets, genre values and tuning
+numbers are starting points, not standards.
 
 ## Sources
 Summaries of the Khronos glTF specification (CC-BY 4.0): https://github.com/KhronosGroup/glTF.

@@ -188,5 +188,17 @@ func _initialize() -> void:
 		navigator.next_direction(1.0 / 60.0)  # the body is not moved: it is stuck
 	check(stuck_count[0] == 1, "stuck signal fires when the bot makes no progress")
 
+	# --- remote player interpolation ---
+	var interp := RemoteInterpolator.new()
+	check(interp.sample(1.0) == Vector3.ZERO, "interpolator with no data returns zero")
+	for i in 10:
+		interp.push(i * 0.05, Vector3(i, 0, 0))  # 20 snapshots per second, 1 m apart
+	check(interp.sample(0.325).is_equal_approx(Vector3(4.5, 0, 0)), "interpolator returns the position 0.1 s ago, between snapshots")
+	check(interp.sample(5.0).is_equal_approx(Vector3(9, 0, 0)), "interpolator holds the newest position when data stops")
+	var session_node := NetSession.new()
+	root.add_child(session_node)
+	check(session_node.has_signal("server_lost") and session_node.join("127.0.0.1", 1) == OK, "session exposes server loss and starts a client")
+	session_node.leave()
+
 	print("GODOT_TESTS ", "FAILED %d" % failures if failures else "PASSED")
 	quit(1 if failures else 0)
