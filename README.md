@@ -53,7 +53,7 @@ More, for single agents and for agent teams: [example prompts](https://pierrejoc
 | `skills/` | 13 skills: a short guide each, reference files, tested scripts |
 | `agents/` | 9 specialist agents |
 | `commands/` | `/learn-game`, `/playtest`, `/review-game`, `/check-assets` |
-| `docs/` | the website (plain HTML, no build step) |
+| `docs/` | the website (plain HTML, no build step); published to the `gh-pages` branch on every push |
 | `tools/` | validator, Godot tests, site helper |
 
 ## Contributing
