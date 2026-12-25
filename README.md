@@ -65,4 +65,6 @@ Budgets and tuning values are starting points.
 ## Sources
 Summaries of the Khronos glTF specification (CC-BY 4.0): https://github.com/KhronosGroup/glTF.
 Also: https://github.com/godotengine/godot-docs, https://github.com/zeux/meshoptimizer.
-No license has been chosen for this repository yet.
+
+## License
+[MIT](LICENSE) © 2026 Pierre Jochem. The referenced specifications and tools keep their own licenses.
