@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>glTF Game Dev Kit: Claude Code skills and agents for 3D games</title>
+<meta name="description" content="A Claude Code plugin with 13 skills, 9 agents and tested code for glTF, Godot 4, web engines, multiplayer, bots and level design.">
+<meta property="og:title" content="glTF Game Dev Kit: Claude Code skills and agents for 3D games">
+<meta property="og:description" content="A Claude Code plugin with 13 skills, 9 agents and tested code for glTF, Godot 4, web engines, multiplayer, bots and level design.">
+<meta property="og:image" content="https://pierrejochem.github.io/gltf-gamedev-kit/assets/social.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="bar"><div class="wrap">
+<a class="brand" href="index.html"><img src="assets/icon.svg" alt=""><span>glTF Game Dev Kit</span></a>
+<nav aria-label="Site"><a href="index.html" aria-current="page">Overview</a><a href="prompts.html">Prompts</a><a href="tested.html">Tested</a><a href="viewer/">Viewer</a><a href="https://github.com/pierrejochem/gltf-gamedev-kit">GitHub</a></nav>
+</div></header>
+<main>
+<div class="hero"><div class="wrap">
+<div class="copy">
+<h1>Teach Claude Code how 3D games are built</h1>
+<p class="lede">13 skills, 9 agents and tested reference code for glTF models, Godot 4, browser engines, multiplayer, bots and level design.</p>
+<div class="actions"><a class="btn" href="#install">Install the plugin</a><a class="btn quiet" href="prompts.html">See example prompts</a></div>
+</div>
+<div class="stage">
+<img src="assets/viewer.png" alt="The model viewer showing a test mannequin in third person, with camera and animation controls">
+<div class="start"><span>Walk the test mannequin around, or open your own GLB. Files stay on your device.</span><button class="btn" type="button" data-start-viewer>Start viewer</button></div>
+</div>
+</div></div>
+
+<section id="install"><div class="wrap">
+<h2>Install</h2>
+<p>Use one of the two ways, not both. The helper scripts need Python 3.</p>
+<div class="install">
+<div><h3>As a plugin, inside Claude Code</h3>
+<pre class="cmd">/plugin marketplace add pierrejochem/gltf-gamedev-kit
+/plugin install gltf-gamedev-kit@gltf-gamedev-kit</pre>
+<p>Commands then carry the plugin name, for example <code>/gltf-gamedev-kit:learn-game</code>.</p></div>
+<div><h3>With the script, on macOS or Linux</h3>
+<pre class="cmd">git clone https://github.com/pierrejochem/gltf-gamedev-kit
+cd gltf-gamedev-kit
+./install.sh                      # for your user
+./install.sh --project ~/my-game  # or for one project</pre>
+<p>It never deletes: replaced files move to <code>.claude/backup-gltf-kit/</code>. Also <code>--dry-run</code> and <code>--uninstall</code>.</p></div>
+</div>
+</div></section>
+
+<section id="inside"><div class="wrap">
+<h2>What you get</h2>
+<p>Agents are specialists you can name in a prompt. Each one arrives with the skill listed under it and fetches others when a task needs them. Skills also load on their own when a request matches.</p>
+<div class="tree sheet">
+<div><h3>Agents and the skills they bring</h3><ul><li class="node agent"><span class="name"><span class="kind" aria-hidden="true"></span>game3d-architect</span><span class="what">Plans a game or a major system before any code</span><ul class="children"><li class="node skill"><span class="name"><span class="kind" aria-hidden="true"></span>game-architecture</span><span class="what">Engines, multiplayer, level design, maps, physics, AI, bots, procedural generation, camera, saves</span></li></ul></li><li class="node agent"><span class="name"><span class="kind" aria-hidden="true"></span>godot-3d-developer</span><span class="what">Godot 4 work: import, gameplay, multiplayer, bots</span><ul class="children"><li class="node skill"><span class="name"><span class="kind" aria-hidden="true"></span>godot-gltf</span><span class="what">Import rules, runtime loading, and gameplay scripts tested in Godot</span></li></ul></li><li class="node agent"><span class="name"><span class="kind" aria-hidden="true"></span>web3d-developer</span><span class="what">Browser games with three.js, Babylon.js or PlayCanvas</span><ul class="children"><li class="node skill"><span class="name"><span class="kind" aria-hidden="true"></span>web3d-gltf</span><span class="what">three.js, Babylon.js, PlayCanvas, and the model viewer</span></li></ul></li><li class="node agent"><span class="name"><span class="kind" aria-hidden="true"></span>fps-character-animator</span><span class="what">Shooter character animation, first and third person</span><ul class="children"><li class="node skill"><span class="name"><span class="kind" aria-hidden="true"></span>fps-character-animation</span><span class="what">Locomotion blending, aim offsets, IK, recoil, viewmodels</span></li></ul></li><li class="node agent"><span class="name"><span class="kind" aria-hidden="true"></span>gltf-loader-engineer</span><span class="what">Loaders and renderers in any language</span><ul class="children"><li class="node skill"><span class="name"><span class="kind" aria-hidden="true"></span>gltf-format</span><span class="what">GLB layout, accessors, extensions, an inspection tool</span></li><li class="node skill"><span class="name"><span class="kind" aria-hidden="true"></span>gltf-runtime</span><span class="what">Transforms, animation, skinning, culling, PBR shading</span></li></ul></li></ul></div>
+<div><h3 aria-hidden="true">&nbsp;</h3><ul><li class="node agent"><span class="name"><span class="kind" aria-hidden="true"></span>asset-pipeline-optimizer</span><span class="what">Smaller, faster models and asset budgets</span><ul class="children"><li class="node skill"><span class="name"><span class="kind" aria-hidden="true"></span>gltf-asset-pipeline</span><span class="what">Compression choices, budgets, a budget check for CI</span></li></ul></li><li class="node agent"><span class="name"><span class="kind" aria-hidden="true"></span>game-playtester</span><span class="what">Runs the game and reports with evidence. Cannot edit files</span><ul class="children"><li class="node skill"><span class="name"><span class="kind" aria-hidden="true"></span>game-playtest</span><span class="what">Runs Godot and browser games, drives input, takes screenshots</span></li></ul></li><li class="node agent"><span class="name"><span class="kind" aria-hidden="true"></span>gltf-qa-reviewer</span><span class="what">Read-only review of assets and loader changes</span><ul class="children"><li class="node skill"><span class="name"><span class="kind" aria-hidden="true"></span>gltf-format</span><span class="what">GLB layout, accessors, extensions, an inspection tool</span></li></ul></li><li class="node agent"><span class="name"><span class="kind" aria-hidden="true"></span>game-repo-analyst</span><span class="what">Learns an existing game repository</span><ul class="children"><li class="node skill"><span class="name"><span class="kind" aria-hidden="true"></span>learn-game-repo</span><span class="what">Scans a repository and writes a project profile</span></li></ul></li></ul>
+<h3>Skills that load on their own</h3><ul><li class="node skill"><span class="name"><span class="kind" aria-hidden="true"></span>game-director</span><span class="what">Starts broad requests: detects the project, picks the right skill, defines done</span></li><li class="node skill"><span class="name"><span class="kind" aria-hidden="true"></span>game-dev-best-practices</span><span class="what">Code structure, game feel, accessibility, performance, release</span></li><li class="node skill"><span class="name"><span class="kind" aria-hidden="true"></span>shaders-vfx</span><span class="what">Lighting math, effect recipes, Godot, three.js and WGSL syntax</span></li><li class="node skill"><span class="name"><span class="kind" aria-hidden="true"></span>game-ui-audio</span><span class="what">HUD, menus, gamepad focus, mixing, 3D sound, music</span></li></ul>
+<h3>Commands</h3><ul><li class="node cmdn"><span class="name"><span class="kind" aria-hidden="true"></span>/learn-game</span><span class="what">Writes a profile of your game repository</span></li><li class="node cmdn"><span class="name"><span class="kind" aria-hidden="true"></span>/playtest</span><span class="what">Runs the game and reports with screenshots</span></li><li class="node cmdn"><span class="name"><span class="kind" aria-hidden="true"></span>/review-game</span><span class="what">Read-only review of your changes</span></li><li class="node cmdn"><span class="name"><span class="kind" aria-hidden="true"></span>/check-assets</span><span class="what">Checks GLB files against budgets</span></li></ul></div>
+</div>
+<div class="legend"><span><span class="node"><span class="kind" aria-hidden="true"></span></span>agent</span><span><span class="node skill"><span class="kind" aria-hidden="true"></span></span>skill</span><span><span class="node cmdn"><span class="kind" aria-hidden="true"></span></span>command</span></div>
+</div></section>
+
+<section id="knowledge"><div class="wrap">
+<h2>What it knows</h2>
+<p>Each area comes as a short guide, deeper reference files, and code that was run before it was written down.</p>
+<div class="know">
+<div><h3>glTF and GLB</h3><p>Binary layout, accessors, materials, animation data and extensions. An inspection tool and a meshopt decoder checked against meshoptimizer.</p></div>
+<div><h3>Godot 4</h3><p>Import rules, runtime loading, and ready scripts: first-person controller, animation blending, hitscan, saves, threaded loading, audio.</p></div>
+<div><h3>Multiplayer</h3><p>Prediction, reconciliation, rollback, packet acks, matchmaking, dedicated servers, anti-cheat. A Godot player script tested between two processes under lag.</p></div>
+<div><h3>Bots</h3><p>Bots that use the same inputs as players, with human-like aim, skill levels, memory and goal selection. Also useful as automated playtesters.</p></div>
+<div><h3>Level design</h3><p>Blockout process, guiding the player, combat spaces, multiplayer maps. A tool that measures sightlines, route timings, chokepoints and spawn safety.</p></div>
+<div><h3>Engines</h3><p>Godot, Unreal, Unity, Bevy and the browser engines compared as of December 2026, with guidance on choosing.</p></div>
+<div><h3>Shaders and effects</h3><p>Lighting and colour math, effect recipes, and syntax for Godot, three.js and WebGPU.</p></div>
+<div><h3>Interface and sound</h3><p>HUD scaling, gamepad focus, world markers, accessibility, mixing, 3D sound and music transitions.</p></div>
+<div><h3>Proof that it works</h3><p>A Godot project check and smoke run, a browser smoke test, a lag proxy, and an asset budget check.</p></div>
+</div>
+</div></section>
+
+<section id="proof"><div class="wrap split">
+<div>
+<h2>Run before written</h2>
+<p>The kit's code is tested on every push, including inside a real Godot 4.8. What was not run is listed just as plainly.</p>
+<div class="actions"><a class="btn" href="tested.html">Read what was tested</a></div>
+<p style="margin-top:2rem;color:var(--ink-soft)">It adds about 920 tokens to each Claude Code session. Everything else loads only when a task needs it.</p>
+</div>
+<pre class="log" aria-label="Excerpt of the test output"><span class="dim">$ python3 tools/test_godot.py --lag</span>
+<span class="ok">ok</span>    walks forward (-Z) at walk speed: 5.00 m/s
+<span class="ok">ok</span>    jump apex matches jump_height
+<span class="ok">ok</span>    hitscan hits the wall in front
+<span class="ok">ok</span>    damaged save falls back to the backup
+<span class="ok">ok</span>    bot follows the navigation mesh to its goal
+<span class="dim">... 29 checks</span>
+LAG_PROXY delay=75ms jitter=20ms loss=0.03
+NET_CLIENT <span class="ok">PASS</span> predicted=-10.000 settled=-10.000
+NET_SERVER <span class="ok">PASS</span> flood_inputs_accepted=87 of 300</pre>
+</div></section>
+
+</main>
+<footer><div class="wrap">
+<span>glTF Game Dev Kit 1.5.0, MIT licence, by Pierre Jochem</span>
+<span><a href="https://github.com/pierrejochem/gltf-gamedev-kit">Source</a> &nbsp; <a href="https://github.com/pierrejochem/gltf-gamedev-kit/blob/main/CHANGELOG.md">Changelog</a> &nbsp; <a href="https://github.com/pierrejochem/gltf-gamedev-kit/issues">Report a problem</a></span>
+</div></footer>
+<script src="assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What was tested: glTF Game Dev Kit</title>
+<meta name="description" content="What the glTF Game Dev Kit verified in Godot, in the browser and with trial agents, and what it did not.">
+<meta property="og:title" content="What was tested: glTF Game Dev Kit">
+<meta property="og:description" content="What the glTF Game Dev Kit verified in Godot, in the browser and with trial agents, and what it did not.">
+<meta property="og:image" content="https://pierrejochem.github.io/gltf-gamedev-kit/assets/social.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="bar"><div class="wrap">
+<a class="brand" href="index.html"><img src="assets/icon.svg" alt=""><span>glTF Game Dev Kit</span></a>
+<nav aria-label="Site"><a href="index.html">Overview</a><a href="prompts.html">Prompts</a><a href="tested.html" aria-current="page">Tested</a><a href="viewer/">Viewer</a><a href="https://github.com/pierrejochem/gltf-gamedev-kit">GitHub</a></nav>
+</div></header>
+<main>
+<div class="page-head"><div class="wrap"><h1>What was tested, and what was not</h1>
+<p>Every claim in the kit is either run, checked against a reference, or marked as untested. Baseline: Godot 4.8, three.js r188, Babylon.js 9.40, PlayCanvas 2.25, December 2026.</p></div></div>
+<section><div class="wrap split">
+<div><h2>Tested</h2>
+<ul class="plain-list">
+<li><strong>Algorithms.</strong> Self-tests in every skill. glTF math compared with three.js, the meshopt decoder with meshoptimizer 1.3, the random generator with the PCG reference output.</li>
+<li><strong>Godot.</strong> The gameplay scripts pass 29 checks in Godot 4.8 and 4.4. A network test between two Godot processes covers prediction, reconciliation and an input flood limit, also through 150 ms of lag with packet loss. Import rules, runtime loading, the extension example and the sample shader were run in 4.8.</li>
+<li><strong>Browser.</strong> The three.js, Babylon.js and PlayCanvas examples and a WebGPU shader covering the GLSL-to-WGSL table ran in Chrome. The smoke test ran against the model viewer.</li>
+<li><strong>Tools.</strong> The repository scan ran on Godot's demo projects, the asset check on Khronos sample models, the Godot playtest tool on a project with broken scripts, scenes and shaders.</li>
+<li><strong>Agents.</strong> Fresh Claude agents followed the kit's files on real projects: <code>/learn-game</code> on Godot's platformer demo, the playtester on a project with a planted bug, which it found, and the Godot developer building a two-player online game that held up under lag. What they tripped over is fixed.</li>
+<li><strong>Tuning numbers.</strong> Bot skill levels and the matchmaking window were simulated; the results are in the reference files.</li>
+<li><strong>Bevy.</strong> glTF loading compiles against 0.20.1.</li>
+</ul></div>
+<div><h2>Not tested</h2>
+<ul class="plain-list">
+<li>Whether Claude Code picks the right skill from its description in a live session.</li>
+<li>Unreal and Unity specifics. Those notes are compiled from their documentation; nothing was run in those engines.</li>
+<li>Real phones, real GPUs and real networks.</li>
+</ul>
+<p style="margin-top:1rem">Budgets, genre values and tuning numbers are starting points, not standards.</p>
+<h2 style="margin-top:3rem">Run the checks yourself</h2>
+<pre class="cmd" style="margin-top:1rem">python3 tools/validate_kit.py
+python3 tools/test_godot.py --godot /path/to/godot
+python3 tools/test_godot.py --godot /path/to/godot --lag</pre>
+<p style="margin-top:0.75rem;color:var(--ink-soft)">The first checks every skill, agent and command, the token budget and all self-tests. GitHub Actions runs all three on each push.</p>
+</div></div></section>
+<section style="padding-top:0"><div class="wrap split">
+<div><h2>Token cost</h2>
+<p style="margin-top:0.9rem">About 920 tokens are added to every session: names and one-line descriptions. A skill's short guide loads when it triggers; reference files and code load only when read. Agents preload one or two skills and fetch others when needed. The validator enforces the budget.</p></div>
+<div><h2>Sources and thanks</h2>
+<p style="margin-top:0.9rem">Summaries of the <a href="https://github.com/KhronosGroup/glTF">Khronos glTF specification</a> (CC-BY 4.0), the <a href="https://github.com/godotengine/godot-docs">Godot documentation</a> and <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a>.</p>
+<p style="margin-top:0.9rem">Workflow ideas, with no text or code copied, from <a href="https://github.com/donchitos/Claude-Code-Game-Studios">Claude-Code-Game-Studios</a>, <a href="https://github.com/majidmanzarpour/threejs-game-skills">threejs-game-skills</a>, <a href="https://github.com/gamedev-skills/awesome-gamedev-agent-skills">awesome-gamedev-agent-skills</a> and <a href="https://github.com/EL4CTEO/godot-skills">godot-skills</a>.</p></div>
+</div></section>
+
+</main>
+<footer><div class="wrap">
+<span>glTF Game Dev Kit 1.5.0, MIT licence, by Pierre Jochem</span>
+<span><a href="https://github.com/pierrejochem/gltf-gamedev-kit">Source</a> &nbsp; <a href="https://github.com/pierrejochem/gltf-gamedev-kit/blob/main/CHANGELOG.md">Changelog</a> &nbsp; <a href="https://github.com/pierrejochem/gltf-gamedev-kit/issues">Report a problem</a></span>
+</div></footer>
+<script src="assets/site.js"></script>
+</body>
+</html>
