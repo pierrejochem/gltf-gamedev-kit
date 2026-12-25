@@ -1,7 +1,7 @@
 <p align="center"><img src="assets/banner.svg" alt="glTF Game Dev Kit" width="100%"></p>
 <p align="center">
 <a href="https://github.com/pierrejochem/gltf-gamedev-kit/actions/workflows/validate.yml"><img src="https://github.com/pierrejochem/gltf-gamedev-kit/actions/workflows/validate.yml/badge.svg" alt="validate"></a>
-<img src="https://img.shields.io/badge/version-1.5.0-7c5cff" alt="version 1.5.0">
+<img src="https://img.shields.io/badge/version-1.6.0-7c5cff" alt="version 1.6.0">
 <img src="https://img.shields.io/badge/license-MIT-ffb547" alt="MIT license">
 <img src="https://img.shields.io/badge/Claude%20Code-plugin-ff5e8a" alt="Claude Code plugin">
 </p>
@@ -54,13 +54,14 @@ More, for single agents and for agent teams: [example prompts](https://pierrejoc
 | `agents/` | 9 specialist agents |
 | `commands/` | `/learn-game`, `/playtest`, `/review-game`, `/check-assets` |
 | `docs/` | the website (plain HTML, no build step); published to the `gh-pages` branch on every push |
-| `tools/` | validator, Godot tests, site helper |
+| `tools/` | validator, Godot tests, website generator, skill selection cases |
 
 ## Contributing
 
 Issues and pull requests are welcome. Run `python3 tools/validate_kit.py` first: it checks every
 skill, agent and command, the token budget, the website links and all self-tests.
-History: [CHANGELOG.md](CHANGELOG.md).
+History: [CHANGELOG.md](CHANGELOG.md). A release is a tag `vX.Y.Z` that matches the plugin version;
+pushing it publishes the release with its changelog section.
 
 ## License
 

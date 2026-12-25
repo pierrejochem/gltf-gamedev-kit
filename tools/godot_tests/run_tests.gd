@@ -195,6 +195,14 @@ func _initialize() -> void:
 		interp.push(i * 0.05, Vector3(i, 0, 0))  # 20 snapshots per second, 1 m apart
 	check(interp.sample(0.325).is_equal_approx(Vector3(4.5, 0, 0)), "interpolator returns the position 0.1 s ago, between snapshots")
 	check(interp.sample(5.0).is_equal_approx(Vector3(9, 0, 0)), "interpolator holds the newest position when data stops")
+	var limited := RemoteInterpolator.new()
+	limited.max_speed = 10.0
+	limited.push(0.0, Vector3.ZERO)
+	limited.push(0.05, Vector3.ZERO)
+	limited.sample(1.0)
+	limited.push(1.0, Vector3(8, 0, 0))  # packets resume after a long gap with the player 8 m away
+	var glide := limited.sample(1.2)
+	check(glide.x > 1.5 and glide.x < 2.5 and limited.sample(3.0).is_equal_approx(Vector3(8, 0, 0)), "interpolator glides to a late position instead of jumping, then arrives")
 	var session_node := NetSession.new()
 	root.add_child(session_node)
 	check(session_node.has_signal("server_lost") and session_node.join("127.0.0.1", 1) == OK, "session exposes server loss and starts a client")

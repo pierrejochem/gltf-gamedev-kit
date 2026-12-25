@@ -22,24 +22,33 @@ with tempfile.TemporaryDirectory() as tmp:
     subprocess.run([godot, '--headless', '--path', project, '--import'], stdin=subprocess.DEVNULL, capture_output=True, timeout=300, env=env)
     r = subprocess.run([godot, '--headless', '--path', project, '--script', 'res://run_tests.gd'], stdin=subprocess.DEVNULL,
                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=300, env=env)
-    # two processes over ENet on localhost: prediction, reconciliation, server-side input checks
+    # several processes over ENet on localhost: spawning, prediction, reconciliation, fixed-rate
+    # snapshots, interpolation and server-side input limits; once with a dedicated server and
+    # once with a host that also plays
     import socket, time
-    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe: probe.bind(('127.0.0.1', 0)); port = str(probe.getsockname()[1])
+    def free_port():
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe: probe.bind(('127.0.0.1', 0)); return str(probe.getsockname()[1])
     net = [godot, '--headless', '--path', project, '--script', 'res://net_test.gd', '--']
-    server = subprocess.Popen(net + ['server', port], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=env)
-    proxy, client_port = None, port
-    if a.lag:   # the client talks to the server through a proxy: 150 ms round trip, jitter, 3% loss each way
-        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe: probe.bind(('127.0.0.1', 0)); client_port = str(probe.getsockname()[1])
-        proxy = subprocess.Popen([sys.executable, os.path.join(root, 'skills', 'game-playtest', 'scripts', 'lag_proxy.py'), client_port, port],
-                                 stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-    try:
-        time.sleep(2)
-        client = subprocess.run(net + ['client', client_port], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=120, env=env)
-        server_out = server.communicate(timeout=60)[0]
-    finally:
-        if server.poll() is None: server.kill()
-        if proxy: proxy.terminate(); server_out += proxy.communicate(timeout=10)[0]
-net_out = client.stdout + server_out
-print(r.stdout[-6000:]); print('\n'.join(l for l in net_out.splitlines() if l.startswith(('NET_', 'LAG_PROXY')) or 'ERROR' in l))
-ok = 'GODOT_TESTS PASSED' in r.stdout and 'NET_CLIENT PASS' in net_out and 'NET_SERVER PASS' in net_out and 'SCRIPT ERROR' not in r.stdout + net_out
+    def start(*role_args): return subprocess.Popen(net + list(role_args), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=env)
+    net_out, net_ok = '', True
+    for server_role in ('server', 'host'):
+        port = free_port(); client_port = port; procs = [start(server_role, port)]
+        if a.lag:   # clients talk to the server through a proxy: 150 ms round trip, jitter, 3% loss each way
+            client_port = free_port()
+            procs.append(subprocess.Popen([sys.executable, os.path.join(root, 'skills', 'game-playtest', 'scripts', 'lag_proxy.py'), client_port, port],
+                                          stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True))
+        try:
+            time.sleep(2)
+            clients = [start('mover', client_port), start('observer', client_port)]
+            out = [c.communicate(timeout=150)[0] for c in clients] + [procs[0].communicate(timeout=60)[0]]
+        except subprocess.TimeoutExpired:
+            out = ['NET_TIMEOUT']
+        finally:
+            for p in procs + (clients if 'clients' in dir() else []):
+                if p.poll() is None: p.terminate()
+            if a.lag: out.append(procs[1].communicate(timeout=10)[0])
+        text = '\n'.join(out); net_out += f'[{server_role}]\n' + text + '\n'
+        net_ok = net_ok and all(k in text for k in ('NET_MOVER PASS', 'NET_OBSERVER PASS', 'NET_SERVER PASS'))
+print(r.stdout[-6000:]); print('\n'.join(l for l in net_out.splitlines() if l.startswith(('NET_', 'LAG_PROXY', '[')) or 'ERROR' in l))
+ok = 'GODOT_TESTS PASSED' in r.stdout and net_ok and 'SCRIPT ERROR' not in r.stdout + net_out
 sys.exit(0 if ok else 1)

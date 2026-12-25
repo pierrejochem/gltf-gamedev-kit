@@ -69,8 +69,9 @@ resimulate when the real input differs, refuse inputs older than the window.
 ## Godot and web notes
 - Godot: high-level multiplayer with `MultiplayerSpawner` and `MultiplayerSynchronizer`, RPCs
   with `@rpc`; transports ENet, WebSocket and WebRTC. Prediction, reconciliation and lag
-  compensation are not built in. Skill godot-gltf ships `net_player.gd`: prediction,
-  reconciliation and server-side input limits, tested between two Godot processes.
+  compensation are not built in. Skill godot-gltf ships `net_player.gd`, `net_spawner.gd` and
+  `remote_interpolator.gd`: prediction, reconciliation, a server input buffer, fixed-rate snapshots
+  and interpolation, tested between several Godot processes under lag.
 - Browser games: an authoritative Node or native server with WebSocket is the simple start;
   move to WebTransport or WebRTC when head-of-line blocking hurts.
 

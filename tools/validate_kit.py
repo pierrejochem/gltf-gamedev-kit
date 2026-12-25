@@ -57,6 +57,12 @@ for page in glob.glob('docs/*.html'):
         if not (os.path.isfile(path) or os.path.isfile(os.path.join(path, 'index.html'))): errors.append(f'{page}: broken link {target}')
 r = subprocess.run([sys.executable, 'tools/build_site.py', '--check'], capture_output=True, text=True)
 if r.returncode: errors.append(r.stderr.strip())
+version = json.load(open('.claude-plugin/plugin.json'))['version']
+readme = open('README.md', encoding='utf-8').read()
+counts = f"{len(skills)} skills, {len(glob.glob('agents/*.md'))} agents"
+if f'version-{version}-' not in readme: errors.append(f'README.md: version badge is not {version}')
+if counts not in readme: errors.append(f'README.md: should say "{counts}"')
+if f'\n## {version}\n' not in open('CHANGELOG.md', encoding='utf-8').read(): errors.append(f'CHANGELOG.md: no section for {version}')
 for gd in glob.glob('skills/**/*.gd', recursive=True):
     if any(line.startswith(' ') for line in open(gd, encoding='utf-8')): errors.append(f'{gd}: indent with tabs')
 print('\n'.join(errors) or f'OK: {len(skills)} skills, {len(glob.glob("agents/*.md"))} agents, {len(glob.glob("commands/*.md"))} commands')

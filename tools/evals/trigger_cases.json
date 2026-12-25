@@ -1,0 +1,217 @@
+[
+ {
+  "prompt": "My GLB will not open, the tool says invalid chunk length. What is wrong with the file?",
+  "accept": [
+   "gltf-format"
+  ]
+ },
+ {
+  "prompt": "Write the skinning function for my Rust renderer from the glTF joints and inverse bind matrices.",
+  "accept": [
+   "gltf-runtime"
+  ]
+ },
+ {
+  "prompt": "Our models folder is 200 MB. Make the assets small enough for the web build.",
+  "accept": [
+   "gltf-asset-pipeline"
+  ]
+ },
+ {
+  "prompt": "My character imports into Godot facing backwards and without collision.",
+  "accept": [
+   "godot-gltf"
+  ]
+ },
+ {
+  "prompt": "Load hero.glb in three.js and play its walk animation.",
+  "accept": [
+   "web3d-gltf"
+  ]
+ },
+ {
+  "prompt": "My first-person character's feet slide when strafing and the gun arms look wrong when aiming up.",
+  "accept": [
+   "fps-character-animation"
+  ]
+ },
+ {
+  "prompt": "Should our fighting game use rollback or an authoritative server?",
+  "accept": [
+   "game-architecture"
+  ]
+ },
+ {
+  "prompt": "Design a 5v5 map layout with fair spawn points.",
+  "accept": [
+   "game-architecture"
+  ]
+ },
+ {
+  "prompt": "Add bots that fill empty player slots and feel human.",
+  "accept": [
+   "game-architecture",
+   "godot-gltf"
+  ]
+ },
+ {
+  "prompt": "Unity, Unreal or Godot for a small mobile 3D game?",
+  "accept": [
+   "game-architecture"
+  ]
+ },
+ {
+  "prompt": "Review my player controller code before I merge it.",
+  "accept": [
+   "game-dev-best-practices"
+  ]
+ },
+ {
+  "prompt": "The jump feels floaty and unresponsive.",
+  "accept": [
+   "game-dev-best-practices",
+   "game-director",
+   "game-architecture"
+  ]
+ },
+ {
+  "prompt": "I want to make a 3D game. Where do I start?",
+  "accept": [
+   "game-director"
+  ]
+ },
+ {
+  "prompt": "I just added a dash move to the player. Check that it works.",
+  "accept": [
+   "game-playtest"
+  ]
+ },
+ {
+  "prompt": "My material is pink in the exported build but fine in the editor.",
+  "accept": [
+   "shaders-vfx"
+  ]
+ },
+ {
+  "prompt": "Write a dissolve effect shader for when enemies die.",
+  "accept": [
+   "shaders-vfx"
+  ]
+ },
+ {
+  "prompt": "Set up audio buses and volume sliders for music and effects.",
+  "accept": [
+   "game-ui-audio"
+  ]
+ },
+ {
+  "prompt": "Make the pause menu usable with a gamepad.",
+  "accept": [
+   "game-ui-audio"
+  ]
+ },
+ {
+  "prompt": "I just joined this game project. Help me understand how the codebase is organized.",
+  "accept": [
+   "learn-game-repo"
+  ]
+ },
+ {
+  "prompt": "Add client-side prediction to my Godot multiplayer game.",
+  "accept": [
+   "godot-gltf",
+   "game-architecture"
+  ]
+ },
+ {
+  "prompt": "Generate dungeon levels procedurally from a seed.",
+  "accept": [
+   "game-architecture"
+  ]
+ },
+ {
+  "prompt": "The game stutters every few seconds.",
+  "accept": [
+   "game-dev-best-practices",
+   "game-director"
+  ]
+ },
+ {
+  "prompt": "Save games get corrupted when the game crashes while saving.",
+  "accept": [
+   "game-architecture",
+   "godot-gltf"
+  ]
+ },
+ {
+  "prompt": "There is visible banding in my sky gradient.",
+  "accept": [
+   "shaders-vfx"
+  ]
+ },
+ {
+  "prompt": "What does a loader need to support KHR_texture_basisu?",
+  "accept": [
+   "gltf-format",
+   "gltf-runtime",
+   "web3d-gltf"
+  ]
+ },
+ {
+  "prompt": "Is the game ready to release on Friday?",
+  "accept": [
+   "game-director",
+   "game-dev-best-practices",
+   "game-playtest"
+  ]
+ },
+ {
+  "prompt": "The enemy AI walks into walls and gets stuck.",
+  "accept": [
+   "game-architecture",
+   "godot-gltf"
+  ]
+ },
+ {
+  "prompt": "Players complain the HUD is unreadable on a phone.",
+  "accept": [
+   "game-ui-audio"
+  ]
+ },
+ {
+  "prompt": "Write a SQL query that finds duplicate users by email.",
+  "accept": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "Fix the CSS grid on my company landing page.",
+  "accept": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "Summarize this supplier contract in five bullet points.",
+  "accept": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "Add a REST endpoint to my Spring Boot service.",
+  "accept": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "Explain how photosynthesis works.",
+  "accept": [
+   "none"
+  ]
+ },
+ {
+  "prompt": "Rename the variables in this Python data pipeline to snake case.",
+  "accept": [
+   "none"
+  ]
+ }
+]
