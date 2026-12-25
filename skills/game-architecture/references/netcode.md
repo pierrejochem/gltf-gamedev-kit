@@ -1,7 +1,8 @@
 # Netcode
 
-Functions in backticks: `scripts/game_core.py` (`reconcile`, `History`) and
-`scripts/game_systems.py` (the rest).
+Functions in backticks: `scripts/game_core.py` (`reconcile`, `History`), `scripts/game_systems.py`
+(quantizing, clock, bandwidth) and `scripts/game_online.py` (packets, rollback, relevance).
+Sessions, matchmaking, servers, anti-cheat: multiplayer.md. Engine network stacks: engines.md.
 
 | Model | For | Cost |
 |---|---|---|
@@ -22,6 +23,17 @@ Functions in backticks: `scripts/game_core.py` (`reconcile`, `History`) and
    interpolation delay), capped at about 200 ms so high-ping players cannot shoot far into the past.
 6. Never trust the client: validate speed, fire rate, ammo, line of sight; rate-limit commands
    (`TokenBucket`); do not send enemies the client cannot see.
+
+## Packets
+- Reliability without TCP: each packet header carries its sequence number, the newest sequence
+  received and a 32-bit ack field (`AckTracker`, wrap-safe compare `seq_newer`). On ack, the
+  sender knows which snapshot the receiver has (the delta baseline) and which events to resend.
+- Inputs lost beyond the redundancy window are skipped, never waited for: the server accepts
+  any newer sequence and the client reconciles. Waiting stalls the player.
+- Pack bits, not bytes (`BitWriter`, `BitReader`); a reader must fail safely on short packets.
+- Too much to send: `PriorityAccumulator` sends the most important entities each tick and lets
+  the rest catch up later. Relevance by area: `InterestGrid`.
+- Size the interpolation delay from measured arrival jitter (`JitterBuffer`).
 
 ## Time
 Estimate the clock offset with request/response timestamps (`clock_offset`), keep the samples
@@ -50,12 +62,15 @@ State (positions) goes unreliable: the next snapshot replaces it. Events (hit, d
 Need a fully deterministic simulation: fixed tick, fixed-point or carefully identical floating
 point, seeded randomness, ordered iteration. Send inputs only. Rollback keeps recent states,
 resimulates when a late input arrives, and hides corrections; budget for resimulating about
-8 frames within one frame. Detect desyncs by exchanging state checksums.
+8 frames within one frame. Detect desyncs by exchanging state checksums (`state_checksum`).
+`RollbackSession` is the core loop: predict remote input by repeating the last one, restore and
+resimulate when the real input differs, refuse inputs older than the window.
 
 ## Godot and web notes
 - Godot: high-level multiplayer with `MultiplayerSpawner` and `MultiplayerSynchronizer`, RPCs
   with `@rpc`; transports ENet, WebSocket and WebRTC. Prediction, reconciliation and lag
-  compensation are not built in: write them or use an add-on.
+  compensation are not built in. Skill godot-gltf ships `net_player.gd`: prediction,
+  reconciliation and server-side input limits, tested between two Godot processes.
 - Browser games: an authoritative Node or native server with WebSocket is the simple start;
   move to WebTransport or WebRTC when head-of-line blocking hurts.
 

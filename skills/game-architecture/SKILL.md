@@ -1,6 +1,6 @@
 ---
 name: game-architecture
-description: Use when designing or reviewing the architecture of a game or one of its systems - engine choice, maps and level streaming, physics and collision, multiplayer netcode, game AI, procedural generation, camera and input, save systems, rendering, performance budgets and production plan.
+description: Use when designing or reviewing a game system or choosing technology: engines, multiplayer and netcode, level design, maps, physics, AI and bots, procedural generation, camera and input, saves.
 ---
 
 # Game architecture
@@ -9,13 +9,17 @@ description: Use when designing or reviewing the architecture of a game or one o
 |---|---|
 | Maps, level pipeline, streaming, navigation | references/maps.md |
 | Physics, collision, character movement | references/physics.md |
-| Multiplayer | references/netcode.md |
+| Multiplayer: replication, prediction, rollback, packets | references/netcode.md |
+| Multiplayer: sessions, matchmaking, servers, anti-cheat, testing | references/multiplayer.md |
+| Level design: process, guidance, combat spaces, multiplayer maps | references/level-design.md |
 | Enemy and companion AI | references/ai.md |
+| Bots that play like players (fill, practice, automated playtests) | references/bots.md |
+| Engines compared: Godot, Unreal, Unity, Bevy, web | references/engines.md |
 | Procedural levels, noise, seeded randomness | references/procedural.md |
 | Cameras, sticks, mouse, aim assist | references/camera-input.md |
 | Saves, settings, migrations | references/saves.md |
 | Rendering, audio, UI, performance, production | references/systems.md |
-| Tested code | scripts/game_core.py, scripts/game_systems.py (`python3 scripts/selftest.py`) |
+| Tested code | scripts/: game_core.py, game_systems.py, game_online.py, game_bots.py, level_tools.py (`python3 scripts/selftest.py`) |
 
 ## Method
 1. Pin down: genre, core loop (30 seconds of play), views, players, platforms, team, timeline.

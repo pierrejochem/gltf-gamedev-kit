@@ -1,6 +1,6 @@
 ---
 name: gltf-asset-pipeline
-description: Use when optimizing, compressing, converting or quality-gating 3D assets (GLB/glTF) for a game, or when models are too large, slow to load or heavy to render.
+description: Use when 3D models are too large, slow to load or heavy to render, or when compressing, converting or budget-checking GLB/glTF assets.
 ---
 
 # Asset pipeline

@@ -42,6 +42,14 @@ if shutil.which('node'):
     for script in glob.glob('skills/*/scripts/*.mjs'):
         r = subprocess.run(['node', '--check', script], capture_output=True, text=True)
         if r.returncode: errors.append(f'{script}: {r.stderr.strip()[-200:]}')
+# token budget: descriptions are loaded into every session, preloaded skills into every agent run
+total = 0
+for p in glob.glob('skills/*/SKILL.md') + glob.glob('agents/*.md') + glob.glob('commands/*.md'):
+    d, text = front(p); n = len(d.get('description', '')); total += n
+    if n > 200: errors.append(f'{p}: description {n} chars, limit 200')
+    if p.startswith('agents') and len(d.get('skills', [])) > 2: errors.append(f'{p}: preload at most 2 skills')
+    if p.endswith('SKILL.md') and text.count('\n') > 90: errors.append(f'{p}: over 90 lines, move detail to references/')
+if total > 3300: errors.append(f'descriptions total {total} chars, budget 3300')
 for gd in glob.glob('skills/**/*.gd', recursive=True):
     if any(line.startswith(' ') for line in open(gd, encoding='utf-8')): errors.append(f'{gd}: indent with tabs')
 print('\n'.join(errors) or f'OK: {len(skills)} skills, {len(glob.glob("agents/*.md"))} agents, {len(glob.glob("commands/*.md"))} commands')

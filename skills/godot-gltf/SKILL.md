@@ -1,6 +1,6 @@
 ---
 name: godot-gltf
-description: Use when importing, exporting or runtime-loading glTF/GLB in Godot 4, when a model will not import or looks wrong in Godot, when writing a GLTFDocumentExtension, or when writing Godot 4 gameplay code around imported characters - controllers, animation trees, hitscan, audio, saves, loading screens.
+description: Use for Godot 4 with glTF/GLB: import problems, runtime loading, extensions, and gameplay code around imported characters - controller, animation, multiplayer, bots, saves, audio.
 ---
 
 # Godot 4 and glTF (checked against 4.8-stable source, December 2026)

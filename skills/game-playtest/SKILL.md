@@ -1,6 +1,6 @@
 ---
 name: game-playtest
-description: Use after any change a player can see, hear or feel, and before saying that a game feature works, a bug is fixed or a build is ready. Also when a Godot or browser game needs an automated smoke test.
+description: Use after any change a player can see, hear or feel, and before saying a game feature works or a bug is fixed. Godot and browser smoke tests.
 ---
 
 # Playtest with evidence

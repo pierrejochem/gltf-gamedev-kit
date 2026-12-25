@@ -1,6 +1,6 @@
 ---
 name: gltf-format
-description: Use when reading, writing, parsing, validating or debugging glTF 2.0 / GLB files in any programming language - container layout, JSON data model, accessors, materials, animation data and extensions.
+description: Use when reading, writing, validating or debugging glTF 2.0 / GLB files: binary layout, accessors, materials, animation data, extensions.
 ---
 
 # glTF 2.0 / GLB format

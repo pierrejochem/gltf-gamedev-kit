@@ -1,5 +1,5 @@
 ---
-description: Review current game changes, findings by severity
+description: Review current game changes
 argument-hint: "[path or commit range]"
 ---
 Review $ARGUMENTS (default: uncommitted changes) using the game-dev-best-practices review format.

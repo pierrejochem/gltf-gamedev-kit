@@ -1,6 +1,6 @@
 ---
 name: fps-character-animation
-description: Use when designing, implementing or debugging character animation for first-person or third-person shooters - viewmodel arms, full-body awareness, locomotion blending, aim offsets, IK, recoil, hit reactions, network replication, human-like movement.
+description: Use for character animation in first- or third-person shooters: viewmodels, locomotion blending, aim offsets, IK, recoil, hit reactions, human-like movement.
 ---
 
 # Shooter character animation

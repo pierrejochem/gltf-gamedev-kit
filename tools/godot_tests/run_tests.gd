@@ -149,5 +149,44 @@ func _initialize() -> void:
 			break
 	check(got.size() == 1 and got[0] is PackedScene and got[0].instantiate().name == "Probe", "threaded load delivers the scene")
 
+	# --- bot navigation around a corner ---
+	var nav := NavigationMesh.new()  # an L-shaped floor made of three polygons
+	nav.vertices = PackedVector3Array([Vector3(0, 0, 0), Vector3(4, 0, 0), Vector3(4, 0, 4), Vector3(0, 0, 4), Vector3(4, 0, 20), Vector3(0, 0, 20), Vector3(20, 0, 16), Vector3(20, 0, 20), Vector3(4, 0, 16)])
+	nav.add_polygon(PackedInt32Array([0, 1, 2, 3]))
+	nav.add_polygon(PackedInt32Array([3, 2, 8, 4, 5]))
+	nav.add_polygon(PackedInt32Array([8, 6, 7, 4]))
+	var region := NavigationRegion3D.new()
+	region.navigation_mesh = nav
+	region.position = Vector3(200, 0, 200)
+	world.add_child(region)
+	var bot := Node3D.new()
+	bot.position = Vector3(202, 0, 202)
+	world.add_child(bot)
+	var navigator := BotNavigator.new()
+	navigator.path_desired_distance = 0.5
+	navigator.target_desired_distance = 0.5
+	bot.add_child(navigator)
+	var stuck_count := [0]
+	navigator.stuck.connect(func() -> void: stuck_count[0] += 1)
+	for i in 5:
+		await physics_frame
+	navigator.go_to(Vector3(218, 0, 218))
+	var left_floor := false
+	for i in 900:
+		await physics_frame
+		bot.position += navigator.next_direction(1.0 / 60.0) * 4.0 / 60.0
+		var local := bot.position - region.position
+		if local.x > 4.6 and local.z < 15.4:
+			left_floor = true
+		if navigator.is_navigation_finished():
+			break
+	check(navigator.is_navigation_finished() and bot.position.distance_to(Vector3(218, 0, 218)) < 1.0, "bot follows the navigation mesh to its goal")
+	check(not left_floor and stuck_count[0] == 0, "bot stays on the walkable floor around the corner")
+	navigator.go_to(Vector3(202, 0, 202))
+	for i in 90:
+		await physics_frame
+		navigator.next_direction(1.0 / 60.0)  # the body is not moved: it is stuck
+	check(stuck_count[0] == 1, "stuck signal fires when the bot makes no progress")
+
 	print("GODOT_TESTS ", "FAILED %d" % failures if failures else "PASSED")
 	quit(1 if failures else 0)

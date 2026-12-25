@@ -1,6 +1,6 @@
 ---
 name: game-dev-best-practices
-description: Use when writing, reviewing or planning game code, game feel, performance, testing, releases or team workflow, in any engine or language. Also for code reviews and "is this the right way" questions on game projects.
+description: Use when writing or reviewing game code or design for quality: structure, game feel, accessibility, performance, testing, release readiness.
 ---
 
 # Game development best practices

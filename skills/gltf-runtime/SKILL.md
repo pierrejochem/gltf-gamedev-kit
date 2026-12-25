@@ -1,6 +1,6 @@
 ---
 name: gltf-runtime
-description: Use when implementing or debugging a 3D game runtime in any language or engine-less stack - glTF loading, scene graph, transforms, animation, skinning, morphing, cameras, culling, picking, PBR shading, game loop.
+description: Use when implementing or debugging a glTF loader or renderer in any language: transforms, animation, skinning, morphing, culling, picking, PBR shading.
 ---
 
 # Runtime algorithms (language independent)

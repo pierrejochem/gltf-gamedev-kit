@@ -1,6 +1,6 @@
 ---
 name: game-director
-description: Use first for broad, vague or multi-part game requests - "make a game", "add a feature", "it feels wrong", "why is it slow", "get it ready for release" - and whenever it is unclear which game skill or agent applies.
+description: Use first for broad or vague game requests - make a game, add a feature, it feels wrong, it is slow, ship it - or when unsure which game skill applies.
 ---
 
 # Route, build in playable steps, finish with proof
@@ -19,7 +19,7 @@ decisions and risks per genre).
 | Plan a game or a major system | game-architecture | game3d-architect |
 | Unknown existing repo | learn-game-repo | game-repo-analyst |
 | Movement, animation, weapons, cameras | fps-character-animation, game-architecture (camera-input) | fps-character-animator |
-| Enemy behaviour, level generation, saves, multiplayer | game-architecture | game3d-architect |
+| Multiplayer, level design, bots and enemy AI, engine choice, level generation, saves | game-architecture | game3d-architect |
 | Model will not load or looks wrong | gltf-format + godot-gltf or web3d-gltf | gltf-loader-engineer |
 | Godot gameplay code | godot-gltf (gameplay) | godot-3d-developer |
 | Too slow or too large | game-dev-best-practices, gltf-asset-pipeline | asset-pipeline-optimizer |

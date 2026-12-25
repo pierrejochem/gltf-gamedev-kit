@@ -1,6 +1,6 @@
 ---
 name: web3d-gltf
-description: Use when loading or rendering glTF/GLB in a browser - three.js, Babylon.js, PlayCanvas or model-viewer - including decoder setup, performance and disposal.
+description: Use when loading, rendering or previewing glTF/GLB in a browser with three.js, Babylon.js, PlayCanvas or model-viewer.
 ---
 
 # Web engines (versions on npm, December 2026)

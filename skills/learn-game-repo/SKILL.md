@@ -1,6 +1,6 @@
 ---
 name: learn-game-repo
-description: Use when starting work in an existing game repository, when asked to learn, onboard or map a game project, or to refresh the project profile after larger changes.
+description: Use when starting work in an existing game repository, or when asked to learn, map or re-profile how a game project is organized.
 ---
 
 # Learn an existing game repository

@@ -140,3 +140,163 @@ off, rtt = clock_offset(10.0, 110.05, 110.06, 10.11); assert abs(off - 100) < 1e
 assert abs(interpolation_delay(0.05, 0.01) - 0.12) < 1e-12 and bandwidth_kbps(20, 100, 20) == (2000 + 320) * 20 / 1000
 tb = TokenBucket(2, 3); assert [tb.allow(0) for _ in range(4)] == [True, True, True, False] and tb.allow(0.5) and not tb.allow(0.5)
 print("systems checks passed")
+
+# ---- game_online ----
+from game_online import *
+assert seq_newer(1, 0) and seq_newer(0, 65535) and not seq_newer(65535, 0) and not seq_newer(5, 5)
+a, b = AckTracker(), AckTracker(); link_ab, link_ba = NetSim(0.05, 0.03, 0.25, 0.05, seed=3), NetSim(0.05, 0.03, 0.25, 0.05, seed=4)
+sent_a, acked_a, got_b, t = [], set(), set(), 0.0
+for tick in range(400):
+    t = tick / 60
+    if tick < 300: h = a.header(); sent_a.append(h[0]); link_ab.send(t, h)
+    else: link_ab.send(t, a.header())                         # keep talking so late acks can flow
+    link_ba.send(t, b.header())
+    for h in link_ab.receive(t): got_b.add(h[0]); b.on_receive(h)
+    for h in link_ba.receive(t): acked_a.update(a.on_receive(h))
+first = set(sent_a[:300])
+assert acked_a & first <= got_b and len(got_b & first) > 180                  # never acks a packet that was lost
+assert len(acked_a & first) >= len(got_b & first) - 2, (len(acked_a & first), len(got_b & first))   # and misses almost none
+w = AckTracker(); w.local = 65530; r = AckTracker()
+for _ in range(12): hdr = w.header(); r.on_receive(hdr)
+assert r.remote == 5 and set(w.on_receive(r.header())) == {(65530 + i) & 0xffff for i in range(12)}   # wrap-around
+sim = NetSim(0.1, 0.0, 0.0); sim.send(0, 'x'); assert sim.receive(0.05) == [] and sim.receive(0.1) == ['x']
+jb = JitterBuffer(0.05); rj = Pcg32(9); tt = 0.0
+for _ in range(300): tt += 0.05 + rj.uniform(-0.01, 0.01); jb.on_snapshot(tt)
+assert 0.05 < jb.delay() < 0.09
+steady = JitterBuffer(0.05)
+for i in range(100): steady.on_snapshot(i * 0.05)
+assert abs(steady.delay() - 0.05) < 1e-6 and rewind_time(10, 0.08, 0.1) == 10 - 0.14 and rewind_time(10, 0.6, 0.1) == 9.8
+
+# prediction + reconciliation through a lossy link ends in agreement with the server
+def run_prediction(loss):
+    up, down = NetSim(0.04, 0.02, loss, seed=11), NetSim(0.04, 0.02, loss, seed=12)
+    server_pos, server_seq, client_pos, pending, worst = 0, 0, 0, [], 0
+    for tick in range(600):
+        now = tick / 60
+        if tick < 480:
+            move = (1, 1, -1, 2)[tick // 20 % 4]; seq = tick + 1
+            pending.append((seq, move)); client_pos += move
+            up.send(now, list(pending[-8:]))                                   # resend recent inputs: loss costs nothing
+        else: up.send(now, list(pending[-8:]))
+        for packet in up.receive(now):
+            for seq, move in packet:
+                if seq > server_seq: server_pos += move; server_seq = seq     # an input lost for good is skipped, never waited for
+        down.send(now, (server_seq, server_pos))
+        for seq, pos in down.receive(now):
+            client_pos, pending = reconcile(pos, seq, pending, lambda s, m: s + m)
+        worst = max(worst, len(pending))
+    return server_pos, client_pos, server_seq, worst
+sp, cp, sseq, worst = run_prediction(0.0); assert sp == cp and sseq == 480 and worst < 20
+sp, cp, sseq, worst = run_prediction(0.2); assert sp == cp and sseq == 480, (sp, cp, sseq)
+
+def step(state, inputs): return (state[0] + inputs[0] * 3 + inputs[1], (state[1] * 31 + inputs[0] - inputs[1] * 7) % 100003)
+script = [[(f * 7 + p * 3) // 5 % 3 - 1 for p in range(2)] for f in range(200)]
+truth = (0, 1)
+for f in range(200): truth = step(truth, tuple(script[f]))
+for delay in (0, 3, 7):
+    s0, s1 = RollbackSession((0, 1), step, 2, 0), RollbackSession((0, 1), step, 2, 1)
+    for f in range(200):
+        s0.advance(script[f][0]); s1.advance(script[f][1])
+        g = f - delay
+        if g >= 0: s0.add_remote_input(g, 1, script[g][1]); s1.add_remote_input(g, 0, script[g][0])
+    for g in range(200 - delay, 200): s0.add_remote_input(g, 1, script[g][1]); s1.add_remote_input(g, 0, script[g][0])
+    assert s0.state() == s1.state() == truth, delay
+    assert s0.resimulated > 0 and s0.resimulated <= 200 * (delay + 1)             # mispredictions were corrected, within the window
+try: s0.add_remote_input(100, 1, 1); raise SystemExit('accepted an input outside the rollback window')
+except ValueError: pass
+assert state_checksum([1, 2, 3]) != state_checksum([3, 2, 1]) and state_checksum([-1]) == state_checksum([0xffffffff])
+
+assert abs(elo_expected(1500, 1500) - .5) < 1e-12 and abs(elo_expected(1900, 1500) - 10 / 11) < 1e-9
+ra, rb = elo_update(1500, 1500, 1); assert (ra, rb) == (1512, 1488) and abs(sum(elo_update(1700, 1400, 0)) - 3100) < 1e-9
+assert search_window(0) == 50 and search_window(10) == 200 and search_window(999) == 500
+q = [('a', 1500, 0), ('b', 1530, 0), ('c', 1900, 0), ('d', 2100, 0), ('e', 1000, 0)]
+m, waiting = make_matches(q, 1); assert m == [['a', 'b']] and len(waiting) == 3
+m, waiting = make_matches(q, 20); assert ['c', 'd'] in m and [p[0] for p in waiting] == ['e']
+ta, tb, diff = balance_teams([('p%d' % i, r) for i, r in enumerate([2000, 1800, 1700, 1500, 1400, 1200])])
+assert len(ta) == len(tb) == 3 and diff <= 200
+g = InterestGrid(10); g.update('a', 5, 5); g.update('b', 14, 5); g.update('c', 95, 95); g.update('a', 6, 6)
+assert g.relevant(5, 5) == {'a', 'b'} and g.relevant(5, 5, 0) == {'a'}
+g.update('c', 12, 12); g.remove('b'); assert g.relevant(5, 5) == {'a', 'c'}
+pa = PriorityAccumulator(); pr = {'player': (10, 40), 'door': (1, 40), 'crate': (1, 40)}; counts = {k: 0 for k in pr}
+for _ in range(100):
+    for e in pa.select(pr, 40): counts[e] += 1
+assert counts['player'] > 70 and counts['door'] >= 5 and counts['crate'] >= 5 and sum(counts.values()) == 100
+bw = BitWriter(); bw.write(5, 3); bw.write(1023, 10); bw.write(0, 1); bw.write(77777, 17)
+br = BitReader(bw.bytes()); assert [br.read(3), br.read(10), br.read(1), br.read(17)] == [5, 1023, 0, 77777] and len(bw.bytes()) == 4
+for bad in (lambda: bw.write(8, 3), lambda: br.read(9)):
+    try: bad(); raise SystemExit('bit packing accepted bad input')
+    except ValueError: pass
+
+# ---- game_bots ----
+from game_bots import *
+def aim_run(skill_name, seed):
+    rng = Pcg32(seed); aim = AimModel(SKILLS[skill_name], rng); t = 0.0; first_move = on_at = None; errs = []
+    for i in range(240):
+        dy, dp = aim.update('enemy', 60.0, 10.0, 0.0, 1 / 60); t += 1 / 60
+        assert math.hypot(dy, dp) <= SKILLS[skill_name]['turn_rate'] / 60 + 1e-9
+        if first_move is None and (dy or dp): first_move = t
+        if on_at is None and aim.ready_to_fire(60.0, 10.0, 6.0): on_at = t
+        if t > 2.5: errs.append(aim.off_target(60.0, 10.0))
+    return first_move, on_at, sum(errs) / len(errs)
+stats = {k: [aim_run(k, s) for s in range(20)] for k in SKILLS}
+for k in SKILLS:
+    assert all(abs(r[0] - SKILLS[k]['reaction']) < 0.03 for r in stats[k]), k                  # waits its reaction time
+    assert all(r[2] <= SKILLS[k]['aim_error'] * 1.05 + 0.2 for r in stats[k]), k               # settles within its error
+avg = lambda k, i: sum(r[i] for r in stats[k] if r[i] is not None) / 20
+assert avg('hard', 1) < avg('normal', 1) < avg('easy', 1) and avg('hard', 2) < avg('normal', 2) < avg('easy', 2)
+aim = AimModel(SKILLS['hard'], Pcg32(1)); aim.update('a', 30, 0, 0, 0.5); assert aim.update('b', 30, 0, 0, 0.01) == (0.0, 0.0)   # new target: reacts again
+aim = AimModel(SKILLS['hard'], Pcg32(1), yaw=170)
+for _ in range(120): aim.update('a', -170, 0, 0, 1 / 60)
+assert aim.off_target(-170, 0) < 2.5 and abs(aim.yaw) > 165                                   # turns the short way across 180
+s = lerp_skill(0.5); assert SKILLS['hard']['reaction'] < s['reaction'] < SKILLS['easy']['reaction']
+bf = BurstFire(SKILLS['easy']); shots = [bf.update(True, 0.05) for _ in range(40)]
+assert sum(shots) < 20 and shots[0] and any(not x for x in shots[6:14]) and not bf.update(False, 1)
+pf = PathFollower([(0, 0), (4, 0), (4, 4)]); pos = (0.0, 0.0); result = None
+for _ in range(400):
+    result, d = pf.update(pos, 1 / 60)
+    if result != 'move': break
+    pos = (pos[0] + d[0] * 3 / 60, pos[1] + d[1] * 3 / 60)
+assert result == 'arrived' and math.dist(pos, (4, 4)) <= 0.5
+pf = PathFollower([(9, 0)]); results = [pf.update((1.0, 0.0), 0.1)[0] for _ in range(12)]
+assert results[:9] == ['move'] * 9 and 'stuck' in results
+tm = TargetMemory(4.0); tm.see('e1', (1, 2), 10.0); bel = tm.believed(12.0)
+assert bel['e1'] == ((1, 2), 0.5) and tm.believed(14.5) == {}
+base = {'health': 1.0, 'ammo': 1.0, 'threat': 0.0, 'objective_urgency': 0.5, 'last_seen_confidence': 0.0}
+assert choose_goal(base) == 'objective' and choose_goal({**base, 'threat': 0.9}) == 'engage'
+assert choose_goal({**base, 'threat': 0.9, 'health': 0.1}) == 'retreat' and choose_goal({**base, 'ammo': 0.05}) == 'resupply'
+assert choose_goal({**base, 'last_seen_confidence': 0.95, 'objective_urgency': 0.0}) == 'hunt'
+c = bot_command((0, 1), 0, (1, 0)); assert abs(c['move'][0]) < 1e-12 and abs(c['move'][1] - 1) < 1e-12        # facing +z, moving +z = forward
+c = bot_command((1, 0), 0, (0, 0)); assert abs(c['move'][0] - 1) < 1e-12 and abs(c['move'][1]) < 1e-12
+c = bot_command((1, 0), 90, (0, 0)); assert abs(c['move'][1] - 1) < 1e-12 and bot_command(None, 0, (0, 0))['move'] == (0.0, 0.0)
+
+# ---- level_tools ----
+from level_tools import *
+arena = ["###############",
+         "#A....#.......#",
+         "#.....#.......#",
+         "#.....#...##..#",
+         "#.............#",
+         "#..##.....#...#",
+         "#.........#..B#",
+         "###############"]
+A, B = (1, 1), (13, 6)
+assert line_of_sight(arena, (1, 1), (5, 1)) and not line_of_sight(arena, (1, 1), (8, 1)) and not line_of_sight(arena, A, B)
+assert line_of_sight(arena, (1, 4), (13, 4)) and longest_sightline(arena)[0] >= 12
+exp = exposure_map(arena); assert exp[(7, 4)] > exp[(1, 1)] and all(0 <= v <= 1 for v in exp.values())
+f = distance_field(arena, [A]); assert f[A] == 0 and abs(f[(5, 1)] - 4) < 1e-9 and f[B] > math.dist(A, B)
+p = shortest_path(arena, A, B); assert p[0] == A and p[-1] == B and all(not solid(arena, x, y) for x, y in p)
+assert abs(sum(math.dist(p[i], p[i + 1]) for i in range(len(p) - 1)) - f[B]) < 1e-9
+assert abs(time_to_contact(arena, A, B, 2.0, 5.0) - f[B] * 2 / 5 / 2) < 1e-9
+ta, tb, diff = objective_balance(arena, [A], [B], (7, 4), 2.0, 5.0); assert diff < 1.0, (ta, tb)
+sealed = ["#####", "#.#.#", "#####"]; assert travel_time(sealed, (1, 1), (3, 1)) is None and shortest_path(sealed, (1, 1), (3, 1)) is None
+door = ["#########", "#...#...#", "#.......#", "#...#...#", "#########"]
+ch = chokepoints(door, (1, 1), (7, 1)); assert (4, 2) in ch and not alternative_routes(door, (1, 2), (7, 2), (4, 2))
+two = ["#########", "#.......#", "#...#...#", "#.......#", "#########"]; assert alternative_routes(two, (1, 2), (7, 2), (4, 1))
+cl = clearance_map(arena); assert cl[(1, 1)] == 1 and cl[(3, 3)] == 2 and 0.3 < cover_ratio(arena) < 0.9
+spawns = [(1, 1), (1, 6), (13, 1), (13, 6), (7, 4)]
+assert pick_spawn(arena, spawns, [(12, 6)]) == (1, 1) and pick_spawn(arena, spawns, [(2, 2)]) == (13, 1) and pick_spawn(arena, spawns, []) == (1, 1)
+assert pick_spawn(arena, [(7, 4), (8, 4)], [(6, 4)]) == (8, 4)                              # nothing safe: farthest
+hm = Heatmap(1.0)
+for x, y in [(7.2, 4.1), (7.8, 4.9), (7.5, 4.5), (2.5, 2.5)]: hm.add(x, y)
+assert hm.hotspots(1) == [((7, 4), 3.0)] and hm.normalized()[(2, 2)] == 1 / 3 and (1, 1) in hm.unused(arena)
+print("online, bots and level checks passed")

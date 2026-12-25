@@ -1,7 +1,7 @@
 # Godot 4 gameplay scripts
 
 Ready-to-copy files in `assets/gdscript/`. All of them pass `tools/test_godot.py` in the kit's
-repository against Godot 4.8 (22 checks, headless). They use only APIs present since 4.4.
+repository against Godot 4.8 and 4.4 (25 checks headless, plus a two-process network test).
 
 | File | Gives you | Use |
 |---|---|---|
@@ -10,6 +10,9 @@ repository against Godot 4.8 (22 checks, headless). They use only APIs present s
 | hitscan.gd | instant-hit ray with collision mask and exclusions | `Hitscan.fire(camera, 100.0, mask, [player.get_rid()])` in `_physics_process` |
 | save_game.gd | JSON saves: version, checksum, rename into place, backup | `SaveGame.save("user://slot1.sav", data)`, `SaveGame.load_save(path)` |
 | scene_loader.gd | threaded scene loading with progress signals | add as a node, `start(path)`, connect `finished` |
+| net_session.gd | host or join an ENet session, peer signals | add one node; `host(port)` or `join(address, port)` |
+| net_player.gd | server-authoritative movement with client prediction, reconciliation, input validation and a one-input-per-tick limit | same node path on server and clients; owning client calls `local_input(move)` each physics tick |
+| bot_navigator.gd | NavigationAgent3D that returns a movement direction and signals when stuck | child of the bot body; `go_to(point)`, `next_direction(delta)` |
 | game_audio.gd | volume sliders in decibels, varied one-shot sounds | `GameAudio.set_bus_volume(&"Music", 0.7)` |
 
 ## Facts the tests confirmed
@@ -26,6 +29,16 @@ repository against Godot 4.8 (22 checks, headless). They use only APIs present s
 - `DirAccess.rename_absolute` works on `user://` paths and replaces the save in one step.
 - Mouse look only while `Input.mouse_mode == Input.MOUSE_MODE_CAPTURED`; set it on click and
   release it on `ui_cancel`. In web exports capture needs a user gesture.
+
+## Multiplayer facts the network test confirmed
+- Two headless Godot processes over ENet on localhost: 120 predicted inputs end at exactly the
+  server's position after reconciliation; a client flooding 300 inputs in one second gets 89 accepted.
+- `multiplayer.is_server()` logs an error while a client is still connecting: check the peer's
+  connection status first (see `net_player.gd`).
+- RPC arguments arrive as plain Variants: validate type and size of everything (`_submit`).
+- A SceneTree script has no `multiplayer` property; use `root.multiplayer`.
+- `net_player.gd` snaps other players to the latest state. For smooth remote players buffer
+  snapshots and interpolate (skill game-architecture, netcode.md).
 
 ## Patterns
 - Character scene: CharacterBody3D > CollisionShape3D (capsule), Head > Camera3D, and the imported

@@ -22,5 +22,18 @@ with tempfile.TemporaryDirectory() as tmp:
     subprocess.run([godot, '--headless', '--path', project, '--import'], stdin=subprocess.DEVNULL, capture_output=True, timeout=300, env=env)
     r = subprocess.run([godot, '--headless', '--path', project, '--script', 'res://run_tests.gd'], stdin=subprocess.DEVNULL,
                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=300, env=env)
-print(r.stdout[-6000:])
-sys.exit(0 if 'GODOT_TESTS PASSED' in r.stdout and 'SCRIPT ERROR' not in r.stdout else 1)
+    # two processes over ENet on localhost: prediction, reconciliation, server-side input checks
+    import socket, time
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe: probe.bind(('127.0.0.1', 0)); port = str(probe.getsockname()[1])
+    net = [godot, '--headless', '--path', project, '--script', 'res://net_test.gd', '--']
+    server = subprocess.Popen(net + ['server', port], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=env)
+    try:
+        time.sleep(2)
+        client = subprocess.run(net + ['client', port], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=120, env=env)
+        server_out = server.communicate(timeout=60)[0]
+    finally:
+        if server.poll() is None: server.kill()
+net_out = client.stdout + server_out
+print(r.stdout[-6000:]); print('\n'.join(l for l in net_out.splitlines() if l.startswith('NET_') or 'ERROR' in l))
+ok = 'GODOT_TESTS PASSED' in r.stdout and 'NET_CLIENT PASS' in net_out and 'NET_SERVER PASS' in net_out and 'SCRIPT ERROR' not in r.stdout + net_out
+sys.exit(0 if ok else 1)

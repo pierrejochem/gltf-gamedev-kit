@@ -60,10 +60,10 @@ Needs Python 3 for the helper scripts.
 | gltf-format | GLB/glTF structure, extensions, inspection tool, meshopt decoder |
 | gltf-runtime | math, animation, skinning, culling, shading, loader |
 | game-dev-best-practices | code, game feel, accessibility, performance, testing, release |
-| game-architecture | maps, physics, netcode, AI, procedural generation, camera and input, saves, production; tested algorithms |
+| game-architecture | engines compared, multiplayer (netcode, matchmaking, servers, anti-cheat), level design, maps, physics, AI, bots, procedural generation, camera and input, saves; tested algorithms |
 | fps-character-animation | shooter animation and reference algorithms |
 | learn-game-repo | `/learn-game` writes `.claude/game-profile.md` |
-| godot-gltf | import, suffixes, runtime API, and gameplay scripts tested in Godot (controller, animation blending, hitscan, saves, loading, audio) |
+| godot-gltf | import, suffixes, runtime API, and gameplay scripts tested in Godot (controller, animation blending, hitscan, multiplayer with prediction, bot navigation, saves, loading, audio) |
 | web3d-gltf | web engines and the model preview page |
 | gltf-asset-pipeline | compression, budgets, CI budget check (triangles, draw calls, textures, joints, clips) |
 
@@ -72,6 +72,11 @@ Needs Python 3 for the helper scripts.
 python3 -m http.server -d skills/web3d-gltf/assets/preview 8000
 ```
 Open http://localhost:8000, load a `.glb`, play its clips and test movement and cameras.
+
+## Token cost
+About 920 tokens are added to every session (names and one-line descriptions). Everything else
+loads on demand: a skill's short guide when it triggers, reference files and code only when read.
+Agents preload one or two skills and fetch others when needed. `tools/validate_kit.py` enforces the budget.
 
 ## Checks
 `python3 tools/validate_kit.py` checks every skill, agent and command and runs all self-tests.
@@ -82,7 +87,8 @@ GitHub Actions runs both on each push (Godot 4.8).
 Tested:
 - Algorithms: self-tests in `skills/*/scripts/selftest.py`. glTF math compared with three.js, the
   meshopt decoder with meshoptimizer 1.3, the random generator with the PCG reference output.
-- Godot: the gameplay scripts pass 22 checks in Godot 4.8 and 4.4. The glTF import rules, runtime
+- Godot: the gameplay scripts pass 25 checks in Godot 4.8 and 4.4, plus a network test between two
+  Godot processes (prediction, reconciliation, input flood limit). The glTF import rules, runtime
   loading, the extension example and the sample shader were run in 4.8. `godot_playtest.py` was
   run on a small test project, including broken scripts, scenes and shaders.
 - Web: the three.js shader, audio and cross-fade examples ran in Chrome with three r188. The smoke
@@ -90,7 +96,8 @@ Tested:
 - The repo scan ran on Godot's demo projects; the asset check on Khronos sample models.
 
 Not tested: the agents' behaviour and how well the skills trigger, a full `/learn-game` run,
-Babylon.js and PlayCanvas snippets, the WGSL table, anything on a real phone or with a real GPU.
+Babylon.js and PlayCanvas snippets, the WGSL table, Unreal, Unity and Bevy specifics (engines.md is
+compiled from release notes and documentation as of December 2026), anything on a real phone or with a real GPU.
 Budgets, genre values and tuning numbers are starting points, not standards.
 
 ## Sources
