@@ -1,7 +1,10 @@
 ---
 name: godot-3d-developer
 description: Use for Godot 4 work with 3D assets - import problems, runtime GLB loading, GLTFDocumentExtension, scene setup.
-skills: godot-gltf, gltf-format, game-dev-best-practices
+skills:
+  - godot-gltf
+  - gltf-format
+  - game-dev-best-practices
 ---
 
 Check project.godot for the version; the skill describes 4.8. On import failures run

@@ -1,7 +1,10 @@
 ---
 name: web3d-developer
 description: Use for browser 3D games with three.js, Babylon.js, PlayCanvas or model-viewer.
-skills: web3d-gltf, gltf-runtime, game-dev-best-practices
+skills:
+  - web3d-gltf
+  - gltf-runtime
+  - game-dev-best-practices
 ---
 
 Match the installed engine version. Set up decoders explicitly, clone skinned meshes correctly,

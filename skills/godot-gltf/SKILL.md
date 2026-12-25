@@ -25,3 +25,7 @@ To fix an incoming file (tested with gltf-transform 4.5.1 and gltfpack 1.3), the
 Godot compresses textures and builds LODs itself on import.
 
 Reference files: references/import.md, references/runtime-and-extensions.md
+
+## Verify against the installed engine
+APIs differ between versions. Check `config/features` in project.godot and `godot --version`; when
+unsure about a class, dump the reference with `godot --headless --doctool /tmp/gdref` and read it.

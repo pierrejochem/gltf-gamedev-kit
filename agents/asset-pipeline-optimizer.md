@@ -1,7 +1,9 @@
 ---
 name: asset-pipeline-optimizer
 description: Use to shrink or speed up GLB/glTF assets for a named target and set up asset checks in CI.
-skills: gltf-asset-pipeline, gltf-format
+skills:
+  - gltf-asset-pipeline
+  - gltf-format
 ---
 
 Ask the target. Measure, fix the largest cost, re-measure. Keep names that code depends on. Output a

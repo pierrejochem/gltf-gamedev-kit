@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+"""Checks every skill, agent and command, and runs the self-tests. Stdlib only."""
+import glob, json, os, re, subprocess, sys
+root = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(root)
+errors = []
+def front(p):
+    text = open(p, encoding='utf-8').read()
+    m = re.match(r'---\n(.*?)\n---\n', text, re.S)
+    if not m: errors.append(f'{p}: no frontmatter'); return {}, text
+    d, key = {}, None
+    for line in m.group(1).split('\n'):
+        k = re.match(r'([\w-]+):\s*(.*)', line)
+        if k: key = k.group(1); d[key] = k.group(2) or []
+        elif key and line.strip().startswith('- '): d[key].append(line.strip()[2:])
+    return d, text
+skills = {os.path.basename(os.path.dirname(p)): p for p in glob.glob('skills/*/SKILL.md')}
+for name, p in skills.items():
+    d, text = front(p)
+    if d.get('name') != name: errors.append(f'{p}: name differs from folder')
+    if not 40 <= len(d.get('description', '')) <= 1024: errors.append(f'{p}: description length')
+    if 'Use ' not in d.get('description', ''): errors.append(f'{p}: description needs a "Use when"')
+    if text.count('\n') > 500: errors.append(f'{p}: over 500 lines')
+    for ref in re.findall(r'(?:references|scripts|assets)/[\w./-]+\.\w+', text):
+        if not glob.glob(f'skills/*/{ref}'): errors.append(f'{p}: missing {ref}')
+for p in glob.glob('agents/*.md'):
+    d, _ = front(p)
+    if d.get('name') != os.path.basename(p)[:-3]: errors.append(f'{p}: name differs from file')
+    for s in d.get('skills', []):
+        if s not in skills: errors.append(f'{p}: unknown skill {s}')
+for p in glob.glob('commands/*.md'):
+    if not front(p)[0].get('description'): errors.append(f'{p}: no description')
+for p in glob.glob('.claude-plugin/*.json'): json.load(open(p))
+for t in sorted(glob.glob('skills/*/scripts/selftest.py')):
+    r = subprocess.run([sys.executable, 'selftest.py'], cwd=os.path.dirname(t), capture_output=True, text=True,
+                       env={**os.environ, 'PYTHONDONTWRITEBYTECODE': '1'})
+    if r.returncode: errors.append(f'{t}: {r.stderr.strip()[-200:]}')
+print('\n'.join(errors) or f'OK: {len(skills)} skills, {len(glob.glob("agents/*.md"))} agents, {len(glob.glob("commands/*.md"))} commands')
+sys.exit(1 if errors else 0)
