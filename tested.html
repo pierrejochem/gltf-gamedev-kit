@@ -28,16 +28,17 @@
 <div><h2>Tested</h2>
 <ul class="plain-list">
 <li><strong>Algorithms.</strong> Self-tests in every skill. glTF math compared with three.js, the meshopt decoder with meshoptimizer 1.3, the random generator with the PCG reference output.</li>
-<li><strong>Godot.</strong> The gameplay scripts pass 29 checks in Godot 4.8 and 4.4. A network test between two Godot processes covers prediction, reconciliation and an input flood limit, also through 150 ms of lag with packet loss. Import rules, runtime loading, the extension example and the sample shader were run in 4.8.</li>
+<li><strong>Godot.</strong> The gameplay scripts pass 30 checks in Godot 4.8 and 4.4. A network test runs a server, a moving client and a watching client as separate processes, with a dedicated server and with a host that also plays: spawning, prediction, reconciliation, fixed-rate snapshots, interpolation and an input flood limit, also through 150 ms of lag with packet loss. Import rules, runtime loading, the extension example and the sample shader were run in 4.8.</li>
 <li><strong>Browser.</strong> The three.js, Babylon.js and PlayCanvas examples and a WebGPU shader covering the GLSL-to-WGSL table ran in Chrome. The smoke test ran against the model viewer.</li>
 <li><strong>Tools.</strong> The repository scan ran on Godot's demo projects, the asset check on Khronos sample models, the Godot playtest tool on a project with broken scripts, scenes and shaders.</li>
 <li><strong>Agents.</strong> Fresh Claude agents followed the kit's files on real projects: <code>/learn-game</code> on Godot's platformer demo, the playtester on a project with a planted bug, which it found, and the Godot developer building a two-player online game that held up under lag. What they tripped over is fixed.</li>
+<li><strong>Skill selection.</strong> Two independent Claude agents saw only the skill names and descriptions and chose a skill for 34 test messages, six of them unrelated to games. Both chose an acceptable skill, or none, for all 34. This stands in for a live session; it is not one.</li>
 <li><strong>Tuning numbers.</strong> Bot skill levels and the matchmaking window were simulated; the results are in the reference files.</li>
 <li><strong>Bevy.</strong> glTF loading compiles against 0.20.1.</li>
 </ul></div>
 <div><h2>Not tested</h2>
 <ul class="plain-list">
-<li>Whether Claude Code picks the right skill from its description in a live session.</li>
+<li>Skill selection inside a live Claude Code session with the plugin installed.</li>
 <li>Unreal and Unity specifics. Those notes are compiled from their documentation; nothing was run in those engines.</li>
 <li>Real phones, real GPUs and real networks.</li>
 </ul>
@@ -46,7 +47,7 @@
 <pre class="cmd" style="margin-top:1rem">python3 tools/validate_kit.py
 python3 tools/test_godot.py --godot /path/to/godot
 python3 tools/test_godot.py --godot /path/to/godot --lag</pre>
-<p style="margin-top:0.75rem;color:var(--ink-soft)">The first checks every skill, agent and command, the token budget and all self-tests. GitHub Actions runs all three on every push.</p>
+<p style="margin-top:0.75rem;color:var(--ink-soft)">The first checks every skill, agent and command, the token budget, this website and all self-tests. GitHub Actions runs all three on every push.</p>
 </div></div></section>
 <section style="padding-top:0"><div class="wrap split">
 <div><h2>Token cost</h2>
@@ -58,8 +59,8 @@ python3 tools/test_godot.py --godot /path/to/godot --lag</pre>
 
 </main>
 <footer><div class="wrap">
-<span>glTF Game Dev Kit 1.5.0, MIT licence, by Pierre Jochem</span>
-<span><a href="https://github.com/pierrejochem/gltf-gamedev-kit">Source</a> &nbsp; <a href="https://github.com/pierrejochem/gltf-gamedev-kit/blob/main/CHANGELOG.md">Changelog</a> &nbsp; <a href="https://github.com/pierrejochem/gltf-gamedev-kit/issues">Report a problem</a></span>
+<span>glTF Game Dev Kit 1.6.0, MIT licence, by Pierre Jochem</span>
+<span><a href="https://github.com/pierrejochem/gltf-gamedev-kit">Source</a> &nbsp; <a href="https://github.com/pierrejochem/gltf-gamedev-kit/releases">Releases</a> &nbsp; <a href="https://github.com/pierrejochem/gltf-gamedev-kit/blob/main/CHANGELOG.md">Changelog</a> &nbsp; <a href="https://github.com/pierrejochem/gltf-gamedev-kit/issues">Report a problem</a></span>
 </div></footer>
 <script src="assets/site.js"></script>
 </body>
