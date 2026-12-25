@@ -31,7 +31,7 @@ cd gltf-gamedev-kit
 ./install.sh --project ~/my-game  # or for one project
 ```
 It never deletes: replaced files go to `.claude/backup-gltf-kit/`. Also `--dry-run`, `--uninstall`.
-Use one of the two ways, not both. The repository is private, so Git needs to be signed in to GitHub.
+Use one of the two ways, not both.
 
 Needs Python 3 for the helper scripts.
 
@@ -194,6 +194,10 @@ Workflow ideas (no text or code copied):
 [threejs-game-skills](https://github.com/majidmanzarpour/threejs-game-skills),
 [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills),
 [godot-skills](https://github.com/EL4CTEO/godot-skills).
+
+## Contributing
+Issues and pull requests are welcome. Run `python3 tools/validate_kit.py` before sending one;
+it checks every skill, agent and command, the token budget and all self-tests.
 
 ## License
 [MIT](LICENSE) © 2026 Pierre Jochem. The referenced specifications and tools keep their own licenses.
