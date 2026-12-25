@@ -1,8 +1,25 @@
 {
   "name": "gltf-gamedev-kit",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "license": "MIT",
-  "description": "Skills and agents for 3D game development around glTF/GLB: architecture, shooter character animation, Godot, web engines, asset pipeline and repo learning.",
-  "author": { "name": "Pierre Jochem" },
-  "repository": "https://github.com/pierrejochem/gltf-gamedev-kit"
+  "description": "Skills, agents and tested code for 3D game development with glTF/GLB: Godot 4, three.js, multiplayer, bots, level design, shaders, playtesting.",
+  "author": {
+    "name": "Pierre Jochem"
+  },
+  "repository": "https://github.com/pierrejochem/gltf-gamedev-kit",
+  "homepage": "https://github.com/pierrejochem/gltf-gamedev-kit#readme",
+  "keywords": [
+    "game-development",
+    "gltf",
+    "glb",
+    "godot",
+    "threejs",
+    "multiplayer",
+    "netcode",
+    "bots",
+    "level-design",
+    "shaders",
+    "playtesting",
+    "3d"
+  ]
 }

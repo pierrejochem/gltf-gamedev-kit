@@ -1,4 +1,10 @@
 <p align="center"><img src="assets/banner.svg" alt="glTF Game Dev Kit" width="100%"></p>
+<p align="center">
+<a href="https://github.com/pierrejochem/gltf-gamedev-kit/actions/workflows/validate.yml"><img src="https://github.com/pierrejochem/gltf-gamedev-kit/actions/workflows/validate.yml/badge.svg" alt="validate"></a>
+<img src="https://img.shields.io/badge/version-1.4.2-7c5cff" alt="version 1.4.2">
+<img src="https://img.shields.io/badge/license-MIT-ffb547" alt="MIT license">
+<img src="https://img.shields.io/badge/Claude%20Code-plugin-ff5e8a" alt="Claude Code plugin">
+</p>
 
 Claude Code skills and agents for 3D game development around glTF 2.0 / GLB.
 Baseline: Godot 4.8, three.js 0.188, Babylon.js 9.40, PlayCanvas 2.25 (December 2026).
@@ -66,6 +72,76 @@ Needs Python 3 for the helper scripts.
 | godot-gltf | import, suffixes, runtime API, and gameplay scripts tested in Godot (controller, animation blending, hitscan, multiplayer with prediction, bot navigation, saves, loading, audio) |
 | web3d-gltf | web engines and the model preview page |
 | gltf-asset-pipeline | compression, budgets, CI budget check (triangles, draw calls, textures, joints, clips) |
+
+## Example prompts
+Skills load by themselves when a request matches. Name an agent when you want that specialist,
+and say what "done" looks like.
+
+### One specialist at a time
+| Goal | Prompt |
+|---|---|
+| Get to know a project | `/learn-game` |
+| Plan a game | `Use the game3d-architect agent: plan a 4v4 arena shooter for the browser. Engine choice, netcode model, tick rate, bandwidth per player, and milestones that are each playable.` |
+| Pick an engine | `We are three people making a stylized co-op game for PC and Switch. Godot, Unity or Unreal? Give the deciding factors and a one-week prototype to settle it.` |
+| Character movement | `Use the godot-3d-developer agent: add first-person movement to player.tscn with the kit's controller, jump height 1.2 m, then playtest it.` |
+| Animation | `Use the fps-character-animator agent: my character's feet slide when strafing. Blend idle, walk and run by speed and fix the sliding.` |
+| Multiplayer | `Make this a 2-player online game with a dedicated server. My own player must feel instant at 150 ms ping. Prove it with the lag proxy.` |
+| Bots | `Add bots that fill empty slots, with easy, normal and hard levels. They must use the same input path as players. Show win rates between the levels.` |
+| Level design | `Here is my blockout as a top-down grid. Check sightlines, time to first contact, chokepoints and spawn safety, and suggest three changes.` |
+| Browser game | `Use the web3d-developer agent: load hero.glb in three.js with meshopt and KTX2 support and cross-fade Walk to Run in 0.2 s.` |
+| Shaders | `My material is pink in the exported build but fine in the editor. Find out why.` |
+| HUD and sound | `Design the HUD for a shooter that works with gamepad and touch, and set up audio buses with volume sliders.` |
+| Asset size | `Use the asset-pipeline-optimizer agent: assets/models is 180 MB. Get the web build under 40 MB without visible loss and add a budget check to CI.` |
+| Own loader | `Use the gltf-loader-engineer agent: my C++ loader shows skinned meshes exploded. Check my joint matrices against the reference math.` |
+| Proof | `/playtest jumping and landing` |
+| Review | `/review-game` or `/check-assets assets/models` |
+
+### As a team
+Ask for several agents in one prompt. Say which work is independent (it can run in parallel)
+and which depends on an earlier result.
+
+**Feature from plan to proof**
+```
+Add online co-op for 4 players to this Godot project. Work as a team:
+1. game3d-architect: choose the authority model and write the plan with risks.
+2. godot-3d-developer: implement it from the kit's network scripts.
+3. game-playtester: test with a server and two clients through the lag proxy.
+Stop after step 1 and show me the plan before any code changes.
+```
+
+**New character, in parallel**
+```
+We are adding a new enemy from models/raider.glb. In parallel:
+- asset-pipeline-optimizer: check it against our budgets and make a web version.
+- fps-character-animator: list the clips we need and design the locomotion and hit reactions.
+- godot-3d-developer: import it and wire up navigation and the animation tree.
+Then game-playtester runs the level and reports with screenshots.
+```
+
+**New map**
+```
+Design a 5v5 map for our shooter. game3d-architect proposes a three-lane layout as a grid and
+runs the level analysis (timings, sightlines, chokes, spawns). godot-3d-developer builds the
+blockout from modular pieces. game-playtester runs it and reports where players can get stuck.
+```
+
+**Release check, in parallel**
+```
+We want to ship on Friday. In parallel and read-only:
+- gltf-qa-reviewer: review all changes since the last tag.
+- asset-pipeline-optimizer: run the budget check on every model.
+- game-playtester: smoke-test desktop and phone viewport sizes.
+Then give me one go / no-go list, ordered by severity, with evidence for each item.
+```
+
+**Take over an existing game**
+```
+game-repo-analyst: learn this repository and write the profile. Then game3d-architect: from
+that profile, list the five biggest technical risks and what to fix first.
+```
+
+Tips: ask for evidence ("show the log", "with screenshots"); ask agents to stop and report
+before costly or irreversible steps; keep read-only roles (reviewer, playtester) read-only.
 
 ## Model preview
 ```bash
