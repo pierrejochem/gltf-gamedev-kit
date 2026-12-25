@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GLB Game Preview</title>
+<meta name="claude:search" content="A 3D model viewer for game developers: open a GLB or glTF file, play its animation clips and try it as a game character. Third person, over-the-shoulder, first person and top cameras with a joystick or WASD. A glTF viewer and character movement tester.">
+<style>
+:root{--bg:#15181d;--panel:#1f242c;--line:#343b46;--text:#e8ebf0;--mute:#98a2b3;--acc:#ffb547;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font:14px/1.4 system-ui,sans-serif}
+button,select{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+button{cursor:pointer}button[aria-pressed=true]{background:var(--acc);color:#1a1300;border-color:var(--acc)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#app{display:grid;grid-template-rows:auto 1fr auto;height:100%}
+header{display:flex;gap:8px;padding:8px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+header b{margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:45vw}
+#view{position:relative;min-height:0;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{display:block;width:100%;height:100%}
+#msg{position:absolute;left:8px;right:8px;top:8px;pointer-events:none;color:var(--acc);text-shadow:0 1px 3px #000}
+#stick{position:absolute;left:16px;bottom:16px;width:112px;height:112px;border-radius:50%;border:1px solid var(--line);background:#0006}
+#knob{position:absolute;left:34px;top:34px;width:44px;height:44px;border-radius:50%;background:var(--acc)}
+#acts{position:absolute;right:16px;bottom:16px;display:flex;gap:8px}#acts button{width:64px;height:64px;border-radius:50%}
+#cross{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;opacity:.8}
+footer{border-top:1px solid var(--line);padding:8px;max-height:36vh;overflow:auto}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+label{display:flex;gap:6px;align-items:center;color:var(--mute)}
+input[type=range]{width:130px;accent-color:var(--acc)}
+table{border-collapse:collapse;color:var(--mute)}td{padding:1px 12px 1px 0}td+td{color:var(--text);font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+</style></head><body>
+<div id="app">
+<header><b id="name">Test mannequin</b>
+<button id="open">Open model</button><input id="file" type="file" multiple accept=".glb,.gltf,.bin,.png,.jpg,.jpeg" hidden>
+<button id="mPlay" aria-pressed="true">Play</button><button id="mInspect" aria-pressed="false">Inspect</button></header>
+<div id="view"><div id="msg" role="status">Loading 3D engine…</div>
+<div id="cross" hidden></div>
+<div id="stick" aria-label="Movement stick"><div id="knob"></div></div>
+<div id="acts"><button id="run" aria-pressed="false">Run</button><button id="jump">Jump</button></div></div>
+<footer>
+<div id="play">
+<div class="row" id="cams"></div>
+<div class="row" id="map"></div>
+<div class="row"><label>Walk m/s <input id="vw" type="range" min="0.5" max="4" step="0.1" value="1.5"></label><output id="ow"></output>
+<label>Run m/s <input id="vr" type="range" min="2" max="9" step="0.1" value="4.5"></label><output id="or"></output></div>
+<div class="row"><button id="inplace" aria-pressed="true">Keep in place (no root motion)</button><button id="flip" aria-pressed="false">Model faces −Z</button><button id="gun" aria-pressed="true">Test weapon</button></div>
+<div style="color:var(--mute)">Drag to look. Keyboard: WASD, Shift run, Space jump.</div></div>
+<div id="inspect" hidden>
+<div class="row"><select id="clip" aria-label="Animation clip"></select><button id="pause" aria-pressed="false">Pause</button>
+<label>Speed <input id="spd" type="range" min="0" max="2" step="0.05" value="1"></label><output id="ospd">1.00×</output></div>
+<div class="row"><label>Time <input id="scrub" type="range" min="0" max="1" step="0.001" value="0"></label><output id="ot"></output>
+<button id="bones" aria-pressed="false">Skeleton</button><button id="wire" aria-pressed="false">Wireframe</button></div>
+<table id="info"></table></div>
+</footer></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"}}</script>
+<script>
+addEventListener('error',e=>{if(e.target&&e.target.tagName==='SCRIPT')document.getElementById('msg').textContent='The 3D engine could not load. Check your connection and reload.'},true);
+</script>
+<script type="module" src="preview.js"></script>
+</body></html>

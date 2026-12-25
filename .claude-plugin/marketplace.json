@@ -1,0 +1,8 @@
+{
+  "name": "gltf-gamedev-kit",
+  "description": "glTF / GLB game development kit",
+  "owner": { "name": "Pierre Jochem" },
+  "plugins": [
+    { "name": "gltf-gamedev-kit", "source": "./", "description": "Skills, agents and /learn-game for 3D game development" }
+  ]
+}
