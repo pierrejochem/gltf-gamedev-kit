@@ -1,7 +1,7 @@
 <p align="center"><img src="assets/banner.svg" alt="glTF Game Dev Kit" width="100%"></p>
 <p align="center">
 <a href="https://github.com/pierrejochem/gltf-gamedev-kit/actions/workflows/validate.yml"><img src="https://github.com/pierrejochem/gltf-gamedev-kit/actions/workflows/validate.yml/badge.svg" alt="validate"></a>
-<img src="https://img.shields.io/badge/version-1.6.0-7c5cff" alt="version 1.6.0">
+<img src="https://img.shields.io/badge/version-1.7.0-7c5cff" alt="version 1.7.0">
 <img src="https://img.shields.io/badge/license-MIT-ffb547" alt="MIT license">
 <img src="https://img.shields.io/badge/Claude%20Code-plugin-ff5e8a" alt="Claude Code plugin">
 </p>

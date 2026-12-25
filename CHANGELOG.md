@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.0
+- Open world: `world_streamer.gd` loads grid cells around the player in the background, frees far
+  ones, keeps changed cell state for saves and can shift the origin by whole cells. New reference
+  `game-architecture/references/open-world.md`.
+
 ## 1.6.0
 - Multiplayer: the host can own a player; the server buffers inputs and applies one per tick;
   snapshots at a fixed rate; `net_spawner.gd` creates players on every side; the interpolator

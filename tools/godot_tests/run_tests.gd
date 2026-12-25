@@ -208,5 +208,68 @@ func _initialize() -> void:
 	check(session_node.has_signal("server_lost") and session_node.join("127.0.0.1", 1) == OK, "session exposes server loss and starts a client")
 	session_node.leave()
 
+	# --- open world streaming ---
+	DirAccess.make_dir_recursive_absolute("user://cells")
+	for x in range(-2, 9):
+		for z in range(-2, 3):
+			var cell := Node3D.new()
+			cell.set_script(load("res://cell_probe.gd"))
+			var cell_scene := PackedScene.new()
+			cell_scene.pack(cell)
+			ResourceSaver.save(cell_scene, "user://cells/cell_%d_%d.tscn" % [x, z])
+			cell.free()
+	var hiker := Node3D.new()
+	hiker.position = Vector3(5, 0, 5)
+	root.add_child(hiker)
+	var streamer := WorldStreamer.new()
+	streamer.cell_path = "user://cells/cell_{x}_{z}.tscn"
+	streamer.cell_size = 10.0
+	streamer.load_radius = 1
+	streamer.unload_radius = 2
+	streamer.adds_per_frame = 2
+	streamer.focus = hiker
+	root.add_child(streamer)
+	await process_frame
+	await process_frame
+	check(streamer.loaded_cells().size() <= 4, "streamer adds only a few cells per frame")
+	await settle(streamer)
+	check(streamer.loaded_cells().size() == 9 and streamer.is_area_ready(1), "streamer loads the ring around the focus: %d cells" % streamer.loaded_cells().size())
+	check(streamer.cell_node(Vector2i(1, -1)).position == Vector3(10, 0, -10), "cells are placed on the grid")
+	streamer.cell_node(Vector2i(-1, 0)).opened = true
+	hiker.position.x = 15.0
+	await settle(streamer)
+	check(streamer.cell_node(Vector2i(-1, 0)) != null, "one cell over keeps the old cells (hysteresis)")
+	hiker.position.x = 35.0
+	await settle(streamer)
+	check(streamer.cell_node(Vector2i(-1, 0)) == null and streamer.cell_node(Vector2i(4, 0)) != null, "far cells unload, cells ahead load")
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(streamer.save_state()))
+	hiker.position.x = 5.0
+	await settle(streamer)
+	check(streamer.cell_node(Vector2i(-1, 0)).opened, "a changed cell comes back as it was left")
+	streamer.cell_node(Vector2i(-1, 0)).opened = false
+	streamer.load_state(saved)
+	check(streamer.cell_node(Vector2i(-1, 0)).opened, "cell state survives a JSON save and applies to loaded cells")
+	streamer.shift_distance = 30.0
+	var shifts: Array[Vector3] = []
+	streamer.origin_shifted.connect(func(offset: Vector3) -> void: shifts.append(offset))
+	var far_cell := streamer.cell_of(Vector3(55, 0, 5))
+	hiker.position.x = 55.0
+	await settle(streamer)
+	check(shifts.size() == 1 and hiker.position.is_equal_approx(Vector3(5, 0, 5)) and streamer.origin_cell == Vector2i(5, 0), "origin shifts by whole cells and takes the focus along")
+	check(streamer.cell_of(hiker.global_position) == far_cell and streamer.cell_node(far_cell).position == Vector3.ZERO, "cell numbers stay the same across a shift")
+	var where := streamer.address_of(hiker.global_position)
+	check(streamer.position_of(where.cell, where.offset).is_equal_approx(hiker.global_position), "an address (cell and offset) gives back the position")
+	hiker.position = Vector3(500, 0, 5)
+	await settle(streamer)
+	check(streamer.loaded_cells().is_empty() and streamer.is_area_ready(1), "outside the world nothing loads and nothing blocks")
+	streamer.queue_free()
+	hiker.queue_free()
+
 	print("GODOT_TESTS ", "FAILED %d" % failures if failures else "PASSED")
 	quit(1 if failures else 0)
+
+func settle(streamer: WorldStreamer) -> void:
+	for i in 600:
+		await process_frame
+		if i > 5 and streamer.is_idle():
+			return

@@ -20,7 +20,7 @@ triggers), lighting, audio zones. Gameplay must run with visuals removed (server
 | Procedural | seed + rules (grammar, WFC, noise) | deterministic from seed; validate reachability |
 
 Large worlds: f32 loses precision far from origin (about 1 mm at 10 km); use origin shifting or
-double-precision world positions with camera-relative rendering.
+double-precision world positions with camera-relative rendering. Open worlds: open-world.md.
 
 ## Visibility and detail
 Frustum culling, occlusion culling, LOD with hysteresis, instancing for props, impostors far away.

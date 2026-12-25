@@ -1,7 +1,7 @@
 # Godot 4 gameplay scripts
 
 Ready-to-copy files in `assets/gdscript/`. All of them pass `tools/test_godot.py` in the kit's
-repository against Godot 4.8 and 4.4 (30 checks headless, plus a multi-process network test, also through a lag proxy).
+repository against Godot 4.8 and 4.4 (41 checks headless, plus a multi-process network test, also through a lag proxy).
 
 | File | Gives you | Use |
 |---|---|---|
@@ -94,3 +94,19 @@ client's player moving on the server.
 - Signals up, calls down: children emit signals, parents call methods on children.
 - `@export` tuning values and Resources for data (weapons, enemies) so designers edit without code.
 - Autoloads only for true globals (settings, save, audio, scene switching).
+
+## Open world streaming (world_streamer.gd)
+One scene per cell, `res://world/cell_{x}_{z}.tscn`, origin at the cell's low corner.
+
+```gdscript
+var world := WorldStreamer.new()
+world.cell_size = 128.0
+world.shift_distance = 2000.0   # single player only; 0 turns it off
+world.focus = player            # not a child of a cell
+add_child(world)
+while not world.is_area_ready():  # loading screen
+	await get_tree().process_frame
+```
+A cell root keeps changes with `get_state()` / `set_state()`; put `save_state()` into the save and
+pass it back to `load_state()`. Save the player with `address_of()`. JSON returns integers as floats.
+Design and limits: skill game-architecture, references/open-world.md.

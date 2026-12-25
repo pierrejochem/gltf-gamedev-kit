@@ -213,5 +213,13 @@
   "accept": [
    "none"
   ]
+ },
+ {
+  "prompt": "Our open world stutters when the player drives into a new area, and far from the start everything jitters.",
+  "accept": [
+   "game-architecture",
+   "godot-gltf",
+   "game-playtest"
+  ]
  }
 ]

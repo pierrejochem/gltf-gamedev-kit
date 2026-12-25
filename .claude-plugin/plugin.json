@@ -1,6 +1,6 @@
 {
   "name": "gltf-gamedev-kit",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "license": "MIT",
   "description": "Skills, agents and tested code for 3D game development with glTF/GLB: Godot 4, three.js, multiplayer, bots, level design, shaders, playtesting.",
   "author": {

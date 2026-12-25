@@ -28,7 +28,7 @@
 <div><h2>Tested</h2>
 <ul class="plain-list">
 <li><strong>Algorithms.</strong> Self-tests in every skill. glTF math compared with three.js, the meshopt decoder with meshoptimizer 1.3, the random generator with the PCG reference output.</li>
-<li><strong>Godot.</strong> The gameplay scripts pass 30 checks in Godot 4.8 and 4.4. A network test runs a server, a moving client and a watching client as separate processes, with a dedicated server and with a host that also plays: spawning, prediction, reconciliation, fixed-rate snapshots, interpolation and an input flood limit, also through 150 ms of lag with packet loss. Import rules, runtime loading, the extension example and the sample shader were run in 4.8.</li>
+<li><strong>Godot.</strong> The gameplay scripts pass 41 checks in Godot 4.8 and 4.4. A network test runs a server, a moving client and a watching client as separate processes, with a dedicated server and with a host that also plays: spawning, prediction, reconciliation, fixed-rate snapshots, interpolation and an input flood limit, also through 150 ms of lag with packet loss. Import rules, runtime loading, the extension example and the sample shader were run in 4.8.</li>
 <li><strong>Browser.</strong> The three.js, Babylon.js and PlayCanvas examples and a WebGPU shader covering the GLSL-to-WGSL table ran in Chrome. The smoke test ran against the model viewer.</li>
 <li><strong>Tools.</strong> The repository scan ran on Godot's demo projects, the asset check on Khronos sample models, the Godot playtest tool on a project with broken scripts, scenes and shaders.</li>
 <li><strong>Agents.</strong> Fresh Claude agents followed the kit's files on real projects: <code>/learn-game</code> on Godot's platformer demo, the playtester on a project with a planted bug, which it found, and the Godot developer building a two-player online game that held up under lag. What they tripped over is fixed.</li>
@@ -59,7 +59,7 @@ python3 tools/test_godot.py --godot /path/to/godot --lag</pre>
 
 </main>
 <footer><div class="wrap">
-<span>glTF Game Dev Kit 1.6.0, MIT licence, by Pierre Jochem</span>
+<span>glTF Game Dev Kit 1.7.0, MIT licence, by Pierre Jochem</span>
 <span><a href="https://github.com/pierrejochem/gltf-gamedev-kit">Source</a> &nbsp; <a href="https://github.com/pierrejochem/gltf-gamedev-kit/releases">Releases</a> &nbsp; <a href="https://github.com/pierrejochem/gltf-gamedev-kit/blob/main/CHANGELOG.md">Changelog</a> &nbsp; <a href="https://github.com/pierrejochem/gltf-gamedev-kit/issues">Report a problem</a></span>
 </div></footer>
 <script src="assets/site.js"></script>

@@ -1,13 +1,14 @@
 ---
 name: game-architecture
-description: Use when designing or reviewing a game system or choosing technology: engines, multiplayer and netcode, level design, maps, physics, AI and bots, procedural generation, camera and input, saves.
+description: Use when designing or reviewing a game system or choosing technology: engines, netcode, level design, maps, open worlds, physics, AI and bots, procedural generation, camera and input, saves.
 ---
 
 # Game architecture
 
 | Need | File |
 |---|---|
-| Maps, level pipeline, streaming, navigation | references/maps.md |
+| Maps, level pipeline, navigation | references/maps.md |
+| Open world: cell streaming, state, precision, far AI | references/open-world.md |
 | Physics, collision, character movement | references/physics.md |
 | Multiplayer: replication, prediction, rollback, packets | references/netcode.md |
 | Multiplayer: sessions, matchmaking, servers, anti-cheat, testing | references/multiplayer.md |

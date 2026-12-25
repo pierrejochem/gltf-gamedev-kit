@@ -28,7 +28,7 @@ Godot compresses textures and builds LODs itself on import.
 |---|---|
 | Editor import, name suffixes, Blender export | references/import.md |
 | Runtime load and save, GLTFDocumentExtension | references/runtime-and-extensions.md |
-| Gameplay around an imported character: controller, animation blending, weapons, audio, saves, loading | references/gameplay.md and assets/gdscript/ |
+| Gameplay around an imported character: controller, animation blending, weapons, audio, saves, loading, open-world streaming | references/gameplay.md and assets/gdscript/ |
 
 ## Verify against the installed engine
 APIs differ between versions. Check `config/features` in project.godot and `godot --version`; when

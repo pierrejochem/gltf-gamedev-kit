@@ -46,7 +46,7 @@ COMMAND_TEXT = {
 }
 KNOWLEDGE = [
     ('glTF and GLB', 'Binary layout, accessors, materials, animation data and extensions. An inspection tool and a meshopt decoder checked against meshoptimizer.'),
-    ('Godot 4', 'Import rules, runtime loading, and ready scripts: first-person controller, animation blending, hitscan, saves, threaded loading, audio.'),
+    ('Godot 4', 'Import rules, runtime loading, and ready scripts: first-person controller, animation blending, hitscan, saves, threaded loading, open-world streaming, audio.'),
     ('Multiplayer', 'Prediction, reconciliation, rollback, packet acks, matchmaking, dedicated servers, anti-cheat. Godot player, spawner and interpolation scripts tested between several processes under lag.'),
     ('Bots', 'Bots that use the same inputs as players, with human-like aim, skill levels, memory and goal selection. Also useful as automated playtesters.'),
     ('Level design', 'Blockout process, guiding the player, combat spaces, multiplayer maps. A tool that measures sightlines, route timings, chokepoints and spawn safety.'),
@@ -226,7 +226,7 @@ cd gltf-gamedev-kit
 <span class="ok">ok</span>    hitscan hits the wall in front
 <span class="ok">ok</span>    damaged save falls back to the backup
 <span class="ok">ok</span>    bot follows the navigation mesh to its goal
-<span class="dim">... 30 checks</span>
+<span class="dim">... 41 checks</span>
 LAG_PROXY delay=75ms jitter=20ms loss=0.03
 NET_MOVER <span class="ok">PASS</span> predicted=-10.000 settled=-10.000
 NET_OBSERVER <span class="ok">PASS</span> final_gap=0.00 m
@@ -252,7 +252,7 @@ NET_SERVER <span class="ok">PASS</span> flood_inputs_accepted=70 of 300</pre>
 <div><h2>Tested</h2>
 <ul class="plain-list">
 <li><strong>Algorithms.</strong> Self-tests in every skill. glTF math compared with three.js, the meshopt decoder with meshoptimizer 1.3, the random generator with the PCG reference output.</li>
-<li><strong>Godot.</strong> The gameplay scripts pass 30 checks in Godot 4.8 and 4.4. A network test runs a server, a moving client and a watching client as separate processes, with a dedicated server and with a host that also plays: spawning, prediction, reconciliation, fixed-rate snapshots, interpolation and an input flood limit, also through 150 ms of lag with packet loss. Import rules, runtime loading, the extension example and the sample shader were run in 4.8.</li>
+<li><strong>Godot.</strong> The gameplay scripts pass 41 checks in Godot 4.8 and 4.4. A network test runs a server, a moving client and a watching client as separate processes, with a dedicated server and with a host that also plays: spawning, prediction, reconciliation, fixed-rate snapshots, interpolation and an input flood limit, also through 150 ms of lag with packet loss. Import rules, runtime loading, the extension example and the sample shader were run in 4.8.</li>
 <li><strong>Browser.</strong> The three.js, Babylon.js and PlayCanvas examples and a WebGPU shader covering the GLSL-to-WGSL table ran in Chrome. The smoke test ran against the model viewer.</li>
 <li><strong>Tools.</strong> The repository scan ran on Godot's demo projects, the asset check on Khronos sample models, the Godot playtest tool on a project with broken scripts, scenes and shaders.</li>
 <li><strong>Agents.</strong> Fresh Claude agents followed the kit's files on real projects: <code>/learn-game</code> on Godot's platformer demo, the playtester on a project with a planted bug, which it found, and the Godot developer building a two-player online game that held up under lag. What they tripped over is fixed.</li>
