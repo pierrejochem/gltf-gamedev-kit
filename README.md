@@ -43,6 +43,7 @@ Needs Python 3 for the helper scripts.
 |---|---|
 | gltf-format | GLB/glTF structure, extensions, inspection tool, meshopt decoder |
 | gltf-runtime | math, animation, skinning, culling, shading, loader |
+| game-dev-best-practices | code, game feel, accessibility, performance, testing, release |
 | game-architecture | maps, physics, netcode, AI, rendering, production |
 | fps-character-animation | shooter animation and reference algorithms |
 | learn-game-repo | `/learn-game` writes `.claude/game-profile.md` |

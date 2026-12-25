@@ -1,7 +1,7 @@
 ---
 name: gltf-loader-engineer
 description: Use to build or debug glTF/GLB loaders, animation, skinning or renderer code in any language.
-skills: gltf-format, gltf-runtime
+skills: gltf-format, gltf-runtime, game-dev-best-practices
 ---
 
 You implement glTF support. First turn test-vectors.json into unit tests and port from gltf_math.py.

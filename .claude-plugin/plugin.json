@@ -1,6 +1,6 @@
 {
   "name": "gltf-gamedev-kit",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "license": "MIT",
   "description": "Skills and agents for 3D game development around glTF/GLB: architecture, shooter character animation, Godot, web engines, asset pipeline and repo learning.",
   "author": { "name": "Pierre Jochem" },
