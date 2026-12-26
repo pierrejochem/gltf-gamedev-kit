@@ -102,6 +102,9 @@ section > .wrap > h2 + p { margin-top: 0.9rem; color: var(--ink-soft); }
 /* prompts */
 .prompt { margin-top: 1.5rem; }
 .prompt h3 { margin-bottom: 0.5rem; }
+.prompt { min-width: 0; }
+.prompt pre { overflow-wrap: anywhere; }
+h3.group { margin-top: 2.5rem; color: var(--ink-soft); }
 .prompt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem 2.5rem; }
 .page-head { background: var(--viewport); color: #fff; padding: 3.5rem 0; }
 .page-head p { margin-top: 1rem; color: #c9cff0; font-size: 1.1rem; }

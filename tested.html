@@ -29,11 +29,13 @@
 <ul class="plain-list">
 <li><strong>Algorithms.</strong> Self-tests in every skill. glTF math compared with three.js, the meshopt decoder with meshoptimizer 1.3, the random generator with the PCG reference output.</li>
 <li><strong>Godot.</strong> The gameplay scripts pass 41 checks in Godot 4.8 and 4.4. A network test runs a server, a moving client and a watching client as separate processes, with a dedicated server and with a host that also plays: spawning, prediction, reconciliation, fixed-rate snapshots, interpolation and an input flood limit, also through 150 ms of lag with packet loss. Import rules, runtime loading, the extension example and the sample shader were run in 4.8.</li>
-<li><strong>Browser.</strong> The three.js, Babylon.js and PlayCanvas examples and a WebGPU shader covering the GLSL-to-WGSL table ran in Chrome. The smoke test ran against the model viewer.</li>
+<li><strong>Browser.</strong> The three.js, Babylon.js and PlayCanvas examples and a WebGPU shader covering the GLSL-to-WGSL table ran in Chrome. The smoke test ran against the model viewer. The viewer's motion blending and generated clips were driven in headless Chromium with a test mannequin, CesiumMan (with and without its clip) and Fox.</li>
 <li><strong>Tools.</strong> The repository scan ran on Godot's demo projects, the asset check on Khronos sample models, the Godot playtest tool on a project with broken scripts, scenes and shaders.</li>
 <li><strong>Agents.</strong> Fresh Claude agents followed the kit's files on real projects: <code>/learn-game</code> on Godot's platformer demo, the playtester on a project with a planted bug, which it found, and the Godot developer building a two-player online game that held up under lag. What they tripped over is fixed.</li>
 <li><strong>Skill selection.</strong> Two independent Claude agents saw only the skill names and descriptions and chose a skill for 34 test messages, six of them unrelated to games. Both chose an acceptable skill, or none, for all 34. This stands in for a live session; it is not one.</li>
 <li><strong>Tuning numbers.</strong> Bot skill levels and the matchmaking window were simulated; the results are in the reference files.</li>
+<li><strong>Performance, Blender and translation tools.</strong> Self-tests. The Blender script ran on Blender 5.3, including a skinned, animated model and a mesh with shape keys. The frame recorder ran headless in Godot 4.8 and 4.4, where GPU time reads zero. The export workflow's Godot commands built Windows, Linux and Web from a test project with 4.8; the workflow itself has not run in GitHub Actions.</li>
+<li><strong>Risk scanner.</strong> Self-test, and a run over Godot's 140 demo projects, which led to fewer false alarms. Some findings there are harmless: each one is a place to read, not a proven bug.</li>
 <li><strong>Bevy.</strong> glTF loading compiles against 0.20.1.</li>
 </ul></div>
 <div><h2>Not tested</h2>
@@ -41,6 +43,7 @@
 <li>Skill selection inside a live Claude Code session with the plugin installed.</li>
 <li>Unreal and Unity specifics. Those notes are compiled from their documentation; nothing was run in those engines.</li>
 <li>Real phones, real GPUs and real networks.</li>
+<li>Skill and agent selection for the six skills and nine agents added in 1.9.0. Store uploads, and the Unity notes and Unreal notes.</li>
 </ul>
 <p style="margin-top:1rem">Budgets, genre values and tuning numbers are starting points, not standards.</p>
 <h2 style="margin-top:3rem">Run the checks yourself</h2>
@@ -51,7 +54,7 @@ python3 tools/test_godot.py --godot /path/to/godot --lag</pre>
 </div></div></section>
 <section style="padding-top:0"><div class="wrap split">
 <div><h2>Token cost</h2>
-<p style="margin-top:0.9rem">About 920 tokens are added to every session: names and one-line descriptions. A skill's short guide loads when it triggers; reference files and code load only when read. Agents preload one or two skills and fetch others when needed. The validator enforces the budget.</p></div>
+<p style="margin-top:0.9rem">About 1,300 tokens are added to every session: names and one-line descriptions. A skill's short guide loads when it triggers; reference files and code load only when read. Agents preload one or two skills and fetch others when needed. The validator enforces the budget.</p></div>
 <div><h2>Sources and thanks</h2>
 <p style="margin-top:0.9rem">Summaries of the <a href="https://github.com/KhronosGroup/glTF">Khronos glTF specification</a> (CC-BY 4.0), the <a href="https://github.com/godotengine/godot-docs">Godot documentation</a> and <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a>.</p>
 <p style="margin-top:0.9rem">Workflow ideas, with no text or code copied, from <a href="https://github.com/donchitos/Claude-Code-Game-Studios">Claude-Code-Game-Studios</a>, <a href="https://github.com/majidmanzarpour/threejs-game-skills">threejs-game-skills</a>, <a href="https://github.com/gamedev-skills/awesome-gamedev-agent-skills">awesome-gamedev-agent-skills</a> and <a href="https://github.com/EL4CTEO/godot-skills">godot-skills</a>.</p></div>
@@ -59,7 +62,7 @@ python3 tools/test_godot.py --godot /path/to/godot --lag</pre>
 
 </main>
 <footer><div class="wrap">
-<span>glTF Game Dev Kit 1.7.0, MIT licence, by Pierre Jochem</span>
+<span>glTF Game Dev Kit 1.9.0, MIT licence, by Pierre Jochem</span>
 <span><a href="https://github.com/pierrejochem/gltf-gamedev-kit">Source</a> &nbsp; <a href="https://github.com/pierrejochem/gltf-gamedev-kit/releases">Releases</a> &nbsp; <a href="https://github.com/pierrejochem/gltf-gamedev-kit/blob/main/CHANGELOG.md">Changelog</a> &nbsp; <a href="https://github.com/pierrejochem/gltf-gamedev-kit/issues">Report a problem</a></span>
 </div></footer>
 <script src="assets/site.js"></script>
