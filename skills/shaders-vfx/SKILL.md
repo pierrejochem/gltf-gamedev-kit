@@ -1,6 +1,6 @@
 ---
 name: shaders-vfx
-description: Use when writing or debugging shaders, materials, particles or post-processing: black or pink materials, wrong colours, banding, z-fighting, shadow artefacts, GPU cost.
+description: Use for shaders, materials, particles and post effects: black or pink materials, wrong colours, z-fighting, shadow artefacts, GPU cost.
 ---
 
 # Shaders and VFX

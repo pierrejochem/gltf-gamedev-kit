@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GLB Game Preview</title>
-<meta name="claude:search" content="A 3D model viewer for game developers: open a GLB or glTF file, play its animation clips and try it as a game character. Third person, over-the-shoulder, first person and top cameras with a joystick or WASD. A glTF viewer and character movement tester.">
+<meta name="claude:search" content="A 3D model viewer for game developers: open a GLB or glTF file, play its animation clips and try it as a game character with blended walk and run motion. Third person, over-the-shoulder, first person and top cameras with a joystick or WASD. A glTF viewer and character movement tester.">
 <style>
 :root{--bg:#15181d;--panel:#1f242c;--line:#343b46;--text:#e8ebf0;--mute:#98a2b3;--acc:#ffb547;color-scheme:dark}
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font:14px/1.4 system-ui,sans-serif}
@@ -41,7 +41,8 @@ table{border-collapse:collapse;color:var(--mute)}td{padding:1px 12px 1px 0}td+td
 <div class="row" id="map"></div>
 <div class="row"><label>Walk m/s <input id="vw" type="range" min="0.5" max="4" step="0.1" value="1.5"></label><output id="ow"></output>
 <label>Run m/s <input id="vr" type="range" min="2" max="9" step="0.1" value="4.5"></label><output id="or"></output></div>
-<div class="row"><button id="inplace" aria-pressed="true">Keep in place (no root motion)</button><button id="flip" aria-pressed="false">Model faces −Z</button><button id="gun" aria-pressed="true">Test weapon</button></div>
+<div class="row"><button id="inplace" aria-pressed="true">Keep in place (no root motion)</button><button id="flip" aria-pressed="false">Model faces −Z</button><button id="gun" aria-pressed="true">Test weapon</button><button id="match" aria-pressed="true">Match feet to speed</button></div>
+<div id="motion" style="color:var(--mute);font-variant-numeric:tabular-nums"></div>
 <div style="color:var(--mute)">Drag to look. Keyboard: WASD, Shift run, Space jump.</div></div>
 <div id="inspect" hidden>
 <div class="row"><select id="clip" aria-label="Animation clip"></select><button id="pause" aria-pressed="false">Pause</button>

@@ -17,15 +17,23 @@ decisions and risks per genre).
 | Request | Skill | Agent |
 |---|---|---|
 | Plan a game or a major system | game-architecture | game3d-architect |
+| Core loop, mechanics, balance | (this skill: references/genres.md) | game-designer |
 | Unknown existing repo | learn-game-repo | game-repo-analyst |
-| Movement, animation, weapons, cameras | fps-character-animation, game-architecture (camera-input) | fps-character-animator |
-| Multiplayer, level design, bots and enemy AI, engine choice, level generation, saves | game-architecture | game3d-architect |
-| Model will not load or looks wrong | gltf-format + godot-gltf or web3d-gltf | gltf-loader-engineer |
-| Godot gameplay code | godot-gltf (gameplay) | godot-3d-developer |
-| Too slow or too large | game-dev-best-practices, gltf-asset-pipeline | asset-pipeline-optimizer |
-| Shaders, particles, look | shaders-vfx | |
-| HUD, menus, sound | game-ui-audio | |
+| Weapons, shooter animation, cameras | fps-character-animation | fps-character-animator |
+| Walking, blending, foot sliding, NPC motion | character-motion | character-motion-animator |
+| Multiplayer | game-architecture (netcode) | netcode-engineer |
+| Levels, maps, open world | game-architecture (level-design, open-world) | level-designer |
+| Bots and enemy AI | game-architecture (ai, bots) | game-ai-engineer |
+| Model will not load or looks wrong | gltf-format + the engine skill | gltf-loader-engineer |
+| Godot / web gameplay code | godot-gltf / web3d-gltf | godot-3d-developer / web3d-developer |
+| Unity or Unreal import | unity-unreal-gltf | unity-unreal-developer |
+| Slow, stutters | game-performance | performance-engineer |
+| Models too large | gltf-asset-pipeline | asset-pipeline-optimizer |
+| Blender export, LODs, shaders, look | blender-pipeline, shaders-vfx | technical-artist |
+| HUD, menus, sound, accessibility, languages | game-ui-audio, game-accessibility | ui-audio-designer |
+| Build, ship, store | game-release | release-engineer |
 | "Does it work?" | game-playtest | game-playtester |
+| Before launch, after a bad bug | game-failure-prevention | gltf-qa-reviewer |
 | Review before merge | game-dev-best-practices | gltf-qa-reviewer |
 
 Small fix: one skill, no agents. Delegate only large or independent work.

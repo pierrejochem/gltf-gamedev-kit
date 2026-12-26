@@ -23,6 +23,7 @@ tools and production.
 with the rejected alternative. 4. Module diagram and data flow. 5. Map plan: metrics, layers,
 streaming, navigation. 6. Physics and movement. 7. Netcode, if multiplayer. 8. Budgets. 9. Asset
 contract. 10. Milestones, each playable. Then hand implementation to the specialist agents
-(animator, engine developer, pipeline, QA). Recommend the simplest design that meets the goals.
+(netcode, level, AI, animation, engine, technical art,
+performance, release, QA). Recommend the simplest design that meets the goals.
 
-Load other kit skills only when the task needs them (Skill tool): game-dev-best-practices, fps-character-animation, gltf-asset-pipeline, shaders-vfx, game-ui-audio, learn-game-repo.
+Load other kit skills only when the task needs them (Skill tool): game-dev-best-practices, fps-character-animation, gltf-asset-pipeline, shaders-vfx, game-ui-audio, game-performance, blender-pipeline, game-release, learn-game-repo.

@@ -1,13 +1,14 @@
 <p align="center"><img src="assets/banner.svg" alt="glTF Game Dev Kit" width="100%"></p>
 <p align="center">
 <a href="https://github.com/pierrejochem/gltf-gamedev-kit/actions/workflows/validate.yml"><img src="https://github.com/pierrejochem/gltf-gamedev-kit/actions/workflows/validate.yml/badge.svg" alt="validate"></a>
-<img src="https://img.shields.io/badge/version-1.7.0-7c5cff" alt="version 1.7.0">
+<img src="https://img.shields.io/badge/version-1.9.0-7c5cff" alt="version 1.9.0">
 <img src="https://img.shields.io/badge/license-MIT-ffb547" alt="MIT license">
 <img src="https://img.shields.io/badge/Claude%20Code-plugin-ff5e8a" alt="Claude Code plugin">
 </p>
 
-A Claude Code plugin that teaches Claude how 3D games are built: 13 skills, 9 agents and tested
-reference code for glTF models, Godot 4, browser engines, multiplayer, bots and level design.
+A Claude Code plugin that teaches Claude how 3D games are built: 20 skills, 19 agents and tested
+reference code for glTF models, Godot 4, browser engines, multiplayer, bots, level design,
+performance, Blender and shipping.
 
 **[Website](https://pierrejochem.github.io/gltf-gamedev-kit/)** with everything in detail:
 [what you get](https://pierrejochem.github.io/gltf-gamedev-kit/#inside) |
@@ -50,9 +51,9 @@ More, for single agents and for agent teams: [example prompts](https://pierrejoc
 
 | Folder | Holds |
 |---|---|
-| `skills/` | 13 skills: a short guide each, reference files, tested scripts |
-| `agents/` | 9 specialist agents |
-| `commands/` | `/learn-game`, `/playtest`, `/review-game`, `/check-assets` |
+| `skills/` | 20 skills: a short guide each, reference files, tested scripts |
+| `agents/` | 19 specialist agents |
+| `commands/` | `/learn-game`, `/playtest`, `/review-game`, `/check-assets`, `/profile`, `/release-check` |
 | `docs/` | the website (plain HTML, no build step); published to the `gh-pages` branch on every push |
 | `tools/` | validator, Godot tests, website generator, skill selection cases |
 

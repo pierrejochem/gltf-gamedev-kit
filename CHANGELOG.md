@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.9.0
+- New skills: `game-performance` (`frametime.py`, `perf_probe.gd`), `blender-pipeline` (headless
+  check, LOD, collision and export script), `unity-unreal-gltf`, `game-release` (with a Godot
+  export workflow), `game-accessibility` (`loc_check.py`).
+- New skill `game-failure-prevention`: case studies of shipped bugs, prevention rules and
+  `risk_scan.py`; used by `/review-game` and `/release-check`.
+- New agents: performance, netcode, level design, game AI, technical art, game design, UI and
+  audio, release, Unity and Unreal. New commands `/profile` and `/release-check`.
+- Website prompts page: templates for one agent and for a team, examples grouped by topic with
+  done checks, file ownership and stop points; the validator checks that every agent and command
+  appears.
+- `game-director` routes to all of them; shorter skill descriptions. About 1,300 tokens per
+  session (was about 920).
+
+## 1.8.0
+- Viewer: idle, walk and run blend by speed with synced gait phase, feet matched to ground speed,
+  acceleration, strafe and back clips when the file has them, and generated clips for humanoid rigs
+  that have no walk or run.
+- New skill `character-motion` with `scripts/motion.py` (speed, stride and foot plant of each clip)
+  and new agent `character-motion-animator`.
+
 ## 1.7.0
 - Open world: `world_streamer.gd` loads grid cells around the player in the background, frees far
   ones, keeps changed cell state for saves and can shift the origin by whole cells. New reference

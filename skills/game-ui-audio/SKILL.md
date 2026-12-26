@@ -1,6 +1,6 @@
 ---
 name: game-ui-audio
-description: Use for game HUD, menus, settings, gamepad or touch navigation, world markers, localization, and game audio: mixing, volume, 3D sound, music, silent browsers.
+description: Use for HUD, menus, gamepad and touch navigation, world markers and game audio: mixing, 3D sound, music, silent browsers.
 ---
 
 # UI and audio

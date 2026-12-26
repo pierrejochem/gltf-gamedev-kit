@@ -1,6 +1,6 @@
 ---
 name: game-architecture
-description: Use when designing or reviewing a game system or choosing technology: engines, netcode, level design, maps, open worlds, physics, AI and bots, procedural generation, camera and input, saves.
+description: Use when designing a game system or choosing technology: engines, netcode, levels, open worlds, physics, AI, bots, procedural, camera, input, saves.
 ---
 
 # Game architecture

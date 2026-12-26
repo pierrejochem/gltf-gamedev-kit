@@ -55,3 +55,5 @@ python3 -I scripts/check_assets.py assets/models --max-tris 60000 --max-draws 8 
 ```
 It reads GLB and glTF (embedded, data-URI and side-file images; PNG, JPEG, WebP, KTX2 sizes),
 counts triangles and draw calls per scene instance, and exits 1 on any overrun. `--json` for tools.
+
+Fixing source files and making LODs: blender-pipeline.

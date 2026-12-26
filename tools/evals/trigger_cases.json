@@ -221,5 +221,54 @@
    "godot-gltf",
    "game-playtest"
   ]
+ },
+ {
+  "prompt": "My villagers look like they are ice skating when they walk. How do I fix the blend between walk and run?",
+  "accept": [
+   "character-motion"
+  ]
+ },
+ {
+  "prompt": "I have a rigged character from a marketplace with no animations. I want to see it walking.",
+  "accept": [
+   "character-motion",
+   "web3d-gltf"
+  ]
+ },
+ {
+  "prompt": "The game drops to 20 fps whenever a wave of enemies spawns.",
+  "accept": [
+   "game-performance"
+  ]
+ },
+ {
+  "prompt": "Batch-export our .blend props to GLB with LODs and collision.",
+  "accept": [
+   "blender-pipeline"
+  ]
+ },
+ {
+  "prompt": "Load a GLB at runtime in our Unity project.",
+  "accept": [
+   "unity-unreal-gltf"
+  ]
+ },
+ {
+  "prompt": "Set up GitHub Actions to build the game and push it to Steam.",
+  "accept": [
+   "game-release"
+  ]
+ },
+ {
+  "prompt": "Check that our German and French translations kept all the placeholders.",
+  "accept": [
+   "game-accessibility"
+  ]
+ },
+ {
+  "prompt": "We launch next week. What bugs have sunk other games that we should check for?",
+  "accept": [
+   "game-failure-prevention"
+  ]
  }
 ]

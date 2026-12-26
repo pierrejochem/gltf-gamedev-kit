@@ -22,7 +22,9 @@ PlayCanvas: engine with hosted editor. model-viewer: drop-in viewer, not a game 
 - Handle WebGL/WebGPU context loss; cap devicePixelRatio (2 is a good ceiling).
 
 ## Model preview with movement test
-`assets/preview/` (index.html + preview.js, three.js 0.188 from jsDelivr) opens a GLB or glTF, plays its
-clips and moves it with third-person, over-shoulder, first-person, front and top cameras.
-When asked to preview a model, publish these two files as an artifact, or serve the folder with
+`assets/preview/` (index.html, preview.js, motion.js; three.js 0.188 from jsDelivr) opens a GLB or
+glTF, plays its clips and moves it with third-person, over-shoulder, first-person, front and top
+cameras. Idle, walk and run blend by speed on a shared phase with feet matched to the ground; a
+humanoid rig without walk or run clips gets generated ones (skill character-motion).
+When asked to preview a model, publish these three files as an artifact, or serve the folder with
 `python3 -m http.server`. Draco and KTX2 files are not supported; meshopt needs WebAssembly.

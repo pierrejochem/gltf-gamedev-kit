@@ -22,12 +22,23 @@ AGENT_TEXT = {
     'game-playtester': 'Runs the game and reports with evidence. Cannot edit files',
     'gltf-qa-reviewer': 'Read-only review of assets and loader changes',
     'game-repo-analyst': 'Learns an existing game repository',
+    'character-motion-animator': 'Locomotion, foot sliding, root motion, retargeting',
+    'performance-engineer': 'Profiles, benchmarks and fixes slowdowns',
+    'netcode-engineer': 'Authority, prediction, lag, dedicated servers',
+    'level-designer': 'Metrics, blockout, flow and open worlds',
+    'game-ai-engineer': 'NPCs and bots that play fair',
+    'technical-artist': 'Shaders, VFX, LODs and the art pipeline',
+    'game-designer': 'Core loop, mechanics and balance',
+    'ui-audio-designer': 'HUD, menus, sound and accessibility',
+    'release-engineer': 'CI builds, stores and launch checks',
+    'unity-unreal-developer': 'GLB in Unity and Unreal',
 }
 SKILL_TEXT = {
     'game-architecture': 'Engines, multiplayer, level design, maps, physics, AI, bots, procedural generation, camera, saves',
     'fps-character-animation': 'Locomotion blending, aim offsets, IK, recoil, viewmodels',
     'godot-gltf': 'Import rules, runtime loading, and gameplay scripts tested in Godot',
     'web3d-gltf': 'three.js, Babylon.js, PlayCanvas, and the model viewer',
+    'character-motion': 'Walk and run blending, foot sliding, rigs without clips, a clip analyser',
     'gltf-format': 'GLB layout, accessors, extensions, an inspection tool',
     'gltf-runtime': 'Transforms, animation, skinning, culling, PBR shading',
     'gltf-asset-pipeline': 'Compression choices, budgets, a budget check for CI',
@@ -37,12 +48,20 @@ SKILL_TEXT = {
     'game-dev-best-practices': 'Code structure, game feel, accessibility, performance, release',
     'shaders-vfx': 'Lighting math, effect recipes, Godot, three.js and WGSL syntax',
     'game-ui-audio': 'HUD, menus, gamepad focus, mixing, 3D sound, music',
+    'game-performance': 'Profiling, budgets, a frame-time judge and a Godot recorder',
+    'blender-pipeline': 'Headless checks, LODs, collision hulls and GLB export',
+    'unity-unreal-gltf': 'Import and runtime loading notes, not run in those engines',
+    'game-release': 'CI export, stores, signing, launch checklist',
+    'game-failure-prevention': 'Lessons from shipped bugs, and a scanner for the patterns behind them',
+    'game-accessibility': 'Accessibility checklist and a translation checker',
 }
 COMMAND_TEXT = {
     'learn-game': 'Writes a profile of your game repository',
     'playtest': 'Runs the game and reports with screenshots',
     'review-game': 'Read-only review of your changes',
     'check-assets': 'Checks GLB files against budgets',
+    'profile': 'Measures performance and names the limit',
+    'release-check': 'Reports whether the game is ready to ship',
 }
 KNOWLEDGE = [
     ('glTF and GLB', 'Binary layout, accessors, materials, animation data and extensions. An inspection tool and a meshopt decoder checked against meshoptimizer.'),
@@ -54,41 +73,115 @@ KNOWLEDGE = [
     ('Shaders and effects', 'Lighting and colour math, effect recipes, and syntax for Godot, three.js and WebGPU.'),
     ('Interface and sound', 'HUD scaling, gamepad focus, world markers, accessibility, mixing, 3D sound and music transitions.'),
     ('Proof that it works', 'A Godot project check and smoke run, a browser smoke test, a lag proxy, and an asset budget check.'),
+    ('Performance', 'Budgets per platform, profilers per engine, and a tool that judges recorded frame times by 99th percentile and hitches and compares two runs.'),
+    ('Blender', 'A headless script that reports asset problems, applies transforms, makes LODs and collision hulls and exports GLB.'),
+    ('Failures', 'Public cases such as frame-rate-bound wear, duplication exploits and a patch that deleted a system file, each with a guard and a test.'),
+    ('Shipping', 'CI export, store uploads, signing, launch checklist, crash reports, accessibility requirements and translation checks.'),
+]
+TEMPLATES = [
+    ('One agent', """Use the <agent> agent.
+Goal: <what a player can do, or what gets better, when this is finished>
+Context: <engine and version, target device, the files or scenes involved>
+Done when: <two or three checks someone can observe or measure>
+Do not: <what must stay unchanged>
+Finish with: what you changed, what you ran, and what you did not test."""),
+    ('A team', """Goal: <the outcome for the player>
+Context: <engine and version, platforms, relevant folders>
+Done when: <two to four observable checks>
+Out of scope: <what nobody should touch>
+
+Team:
+1. <agent>: <task>. Delivers <plan, file or report>.
+2. <agent>: <task>. Starts after 1.
+3. <agent>: <task>. Can run at the same time as 2; only changes <folder>.
+4. game-playtester: checks every "Done when" line and changes nothing.
+
+How to work:
+- Run independent steps as parallel subagents, with one writer per file.
+- Give each agent the goal, the done checks and the earlier results.
+- Stop and show me <the plan or decision> before <the costly step>.
+- Report each check as PASS, FAIL or NOT TESTED, with the log or screenshot."""),
 ]
 SINGLE_PROMPTS = [
-    ('Get to know a project', '/learn-game'),
-    ('Plan a game', 'Use the game3d-architect agent: plan a 4v4 arena shooter for the browser. Engine choice, netcode model, tick rate, bandwidth per player, and milestones that are each playable.'),
-    ('Pick an engine', 'We are three people making a stylized co-op game for PC and Switch. Godot, Unity or Unreal? Give the deciding factors and a one-week prototype to settle it.'),
-    ('Character movement', "Use the godot-3d-developer agent: add first-person movement to player.tscn with the kit's controller, jump height 1.2 m, then playtest it."),
-    ('Animation', "Use the fps-character-animator agent: my character's feet slide when strafing. Blend idle, walk and run by speed and fix the sliding."),
-    ('Multiplayer', 'Make this a 2-player online game with a dedicated server. My own player must feel instant at 150 ms ping. Prove it with the lag proxy.'),
-    ('Bots', 'Add bots that fill empty slots, with easy, normal and hard levels. They must use the same input path as players. Show win rates between the levels.'),
-    ('Level design', 'Here is my blockout as a top-down grid. Check sightlines, time to first contact, chokepoints and spawn safety, and suggest three changes.'),
-    ('Browser game', 'Use the web3d-developer agent: load hero.glb in three.js with meshopt and KTX2 support and cross-fade Walk to Run in 0.2 s.'),
-    ('Shaders', 'My material is pink in the exported build but fine in the editor. Find out why.'),
-    ('HUD and sound', 'Design the HUD for a shooter that works with gamepad and touch, and set up audio buses with volume sliders.'),
-    ('Asset size', 'Use the asset-pipeline-optimizer agent: assets/models is 180 MB. Get the web build under 40 MB without visible loss and add a budget check to CI.'),
-    ('Your own loader', 'Use the gltf-loader-engineer agent: my C++ loader shows skinned meshes exploded. Check my joint matrices against the reference math.'),
-    ('Proof', '/playtest jumping and landing'), ('Review', '/review-game'), ('Asset budgets', '/check-assets assets/models'),
+    ('Start and plan', [
+        ('Get to know a project', '/learn-game'),
+        ('Plan a game', 'Use the game3d-architect agent: plan a 4v4 arena shooter for the browser.\nGive engine, netcode model, tick rate, bandwidth per player and playable milestones.\nDo not write code yet. List the three biggest risks and the prototype for each.'),
+        ('Core loop and balance', 'Use the game-designer agent: our wave survival game is boring after five minutes.\nDescribe the current loop, propose two changes with the numbers in a data file, and say what a playtest would have to show for each to stay.'),
+        ('Pick an engine', 'We are three people making a stylized co-op game for PC and Switch. Godot, Unity or\nUnreal? Give the deciding factors and a one-week prototype to settle it.'),
+    ]),
+    ('Gameplay and characters', [
+        ('First-person movement', "Use the godot-3d-developer agent: add first-person movement to player.tscn with the kit's controller. Done when jump height measures 1.2 m and a playtest run walks, sprints and jumps."),
+        ('Feet that slide', 'Use the character-motion-animator agent: npc.glb slides when it walks. Measure each clip with motion.py, match playback to ground speed, and show the numbers before and after.'),
+        ('Shooter animation', 'Use the fps-character-animator agent: design first- and third-person animation for one rifle: locomotion, aim offset, reload, recoil and hit reactions. List missing clips first.'),
+        ('Enemies and bots', 'Use the game-ai-engineer agent: add bots with easy, normal and hard levels. They use the same input path as players and see only what a player could. Show win rates between levels.'),
+    ]),
+    ('Multiplayer and worlds', [
+        ('Online play', 'Use the netcode-engineer agent: make this a 2-player game with a dedicated server.\nDone when my own player feels instant at 150 ms ping and 3% loss, shown with the lag proxy.'),
+        ('Level review', 'Use the level-designer agent: here is my blockout as a top-down grid. Check sightlines, time to first contact, chokepoints and spawn safety, and suggest three changes.'),
+    ]),
+    ('Assets, engines and look', [
+        ('Too heavy to load', 'Use the asset-pipeline-optimizer agent: assets/models is 180 MB. Get the web build under 40 MB without visible loss and add a budget check to CI. Keep the source files.'),
+        ('Blender batch', 'Use the technical-artist agent: check the .blend props in art/, export them as GLB with two LODs and collision into build/models, and list what you could not fix automatically.'),
+        ('Pink material', 'Use the technical-artist agent: my material is pink in the exported build but fine in the editor. Find the cause before changing anything.'),
+        ('Browser loading', 'Use the web3d-developer agent: load hero.glb in three.js with meshopt and KTX2 support and cross-fade Walk to Run in 0.2 s.'),
+        ('Unity or Unreal', 'Use the unity-unreal-developer agent: our GLB characters import into Unreal lying down and 100 times too small. Fix the import settings, not each asset, and say what I must check.'),
+        ('Your own loader', 'Use the gltf-loader-engineer agent: my C++ loader shows skinned meshes exploded. Check my joint matrices against the reference math and add a test that fails today.'),
+    ]),
+    ('Quality and shipping', [
+        ('Slow or stuttering', 'Use the performance-engineer agent: we drop to 25 fps when a wave spawns. Budget is 16.7 ms on a Steam Deck. Record it, name the limit, change one thing and record again.'),
+        ('HUD, sound, access', 'Use the ui-audio-designer agent: design a HUD that works with gamepad and touch, with text scaling, subtitles, volume buses and all strings ready for translation.'),
+        ('Builds and stores', 'Use the release-engineer agent: build Windows, Linux and web from a version tag in CI and prepare the itch.io upload. Ask me before anything is published.'),
+    ]),
 ]
 TEAM_PROMPTS = [
-    ('Feature from plan to proof', """Add online co-op for 4 players to this Godot project. Work as a team:
-1. game3d-architect: choose the authority model and write the plan with risks.
-2. godot-3d-developer: implement it from the kit's network scripts.
-3. game-playtester: test with a server and two clients through the lag proxy.
+    ('Feature from plan to proof', """Goal: 4-player online co-op in this Godot project.
+Done when: 4 clients join, all see the same enemies and doors, and it stays playable at 150 ms.
+
+1. game3d-architect: authority model and plan with risks.
+2. netcode-engineer: implement it from the kit's network scripts.
+3. godot-3d-developer: lobby and menus, only in ui/.
+4. game-playtester: server and 4 clients through the lag proxy.
+
 Stop after step 1 and show me the plan before any code changes."""),
-    ('New character, in parallel', """We are adding a new enemy from models/raider.glb. In parallel:
-- asset-pipeline-optimizer: check it against our budgets and make a web version.
-- fps-character-animator: list the clips we need and design the locomotion and hit reactions.
-- godot-3d-developer: import it and wire up navigation and the animation tree.
-Then game-playtester runs the level and reports with screenshots."""),
-    ('New map', """Design a 5v5 map for our shooter. game3d-architect proposes a three-lane layout as a grid and runs the level analysis (timings, sightlines, chokes, spawns). godot-3d-developer builds the blockout from modular pieces. game-playtester runs it and reports where players can get stuck."""),
-    ('Release check, in parallel', """We want to ship on Friday. In parallel and read-only:
-- gltf-qa-reviewer: review all changes since the last tag.
-- asset-pipeline-optimizer: run the budget check on every model.
-- game-playtester: smoke-test desktop and phone viewport sizes.
-Then give me one go / no-go list, ordered by severity, with evidence for each item."""),
-    ('Take over an existing game', """game-repo-analyst: learn this repository and write the profile. Then game3d-architect: from that profile, list the five biggest technical risks and what to fix first."""),
+    ('New enemy, in parallel', """Goal: a new enemy from models/raider.glb that walks, attacks and reacts to hits.
+Done when: it reaches the player on the test map, feet do not slide, the budget check passes.
+
+In parallel:
+- asset-pipeline-optimizer: budget check and a web version of the model.
+- character-motion-animator: clip list, measured speeds, blend setup.
+- game-ai-engineer: perception and attack logic, only in ai/.
+Then godot-3d-developer wires them together, and game-playtester reports with screenshots."""),
+    ('New map', """Goal: a 5v5 three-lane map.
+Done when: both teams reach the first contact point within 1 s of each other and no spawn is visible to the enemy.
+
+level-designer proposes the layout as a grid and runs the level analysis. Show me the numbers.
+After my OK: godot-3d-developer builds the blockout, game-designer proposes pickup timings,
+game-playtester reports where players can get stuck."""),
+    ('Fix a performance problem', """Goal: 60 fps in the worst fight on a mid-range phone.
+1. performance-engineer: record the worst case and name the limit. No changes yet.
+2. Depending on the limit: technical-artist (GPU) or godot-3d-developer (CPU).
+3. performance-engineer: record again and compare with frametime.py --baseline.
+Keep a change only if the 99th percentile improves."""),
+    ('Release check, in parallel', """We ship on Friday. Change nothing; in parallel:
+- gltf-qa-reviewer: review all changes since the last tag and run the risk scanner.
+- asset-pipeline-optimizer: budget check on every model.
+- release-engineer: run /release-check for Windows and web, without publishing.
+- ui-audio-designer: check translations, text size and controller navigation.
+- game-playtester: smoke test desktop and phone window sizes.
+Then one go / no-go list, ordered by severity, with evidence for each item."""),
+    ('After a serious bug', """Players report that items are duplicated after a disconnect during a trade.
+1. netcode-engineer: reproduce it with a failing test before changing code.
+2. netcode-engineer: fix it so the transfer happens once or not at all.
+3. gltf-qa-reviewer: review the fix and look for the same pattern elsewhere.
+4. Write the incident note with the game-failure-prevention skill."""),
+    ('Take over an existing game', """game-repo-analyst: learn this repository and write the profile.
+Then game3d-architect: from that profile, list the five biggest technical risks and what to fix
+first. Change no game code."""),
+]
+COMMAND_PROMPTS = [
+    ('Play it and prove it', '/playtest jumping and landing'), ('Review my changes', '/review-game'),
+    ('Check the models', '/check-assets assets/models'), ('Measure speed', '/profile the boss arena'),
+    ('Ready to ship?', '/release-check web'),
 ]
 
 def frontmatter(path):
@@ -233,17 +326,26 @@ NET_OBSERVER <span class="ok">PASS</span> final_gap=0.00 m
 NET_SERVER <span class="ok">PASS</span> flood_inputs_accepted=70 of 300</pre>
 </div></section>
 '''
-    prompts = f'''<div class="page-head"><div class="wrap"><h1>Example prompts</h1>
-<p>Copy one and change the details. Skills load on their own when a request matches; name an agent when you want that specialist, and say what done looks like.</p></div></div>
-<section><div class="wrap"><h2>One specialist at a time</h2>
-<div class="prompt-grid">{''.join(prompt(t, x) for t, x in SINGLE_PROMPTS)}</div></div></section>
-<section style="padding-top:0"><div class="wrap"><h2>As a team</h2>
-<p>Ask for several agents in one prompt. Say which work is independent, so it can run in parallel, and which depends on an earlier result.</p>
-{''.join(prompt(t, x) for t, x in TEAM_PROMPTS)}
-<div class="tips sheet"><h3>Three habits that pay off</h3>
-<ul class="plain-list"><li>Ask for evidence: "show the log", "with screenshots".</li>
-<li>Ask agents to stop and report before costly or irreversible steps.</li>
-<li>Keep read-only roles, the reviewer and the playtester, read-only.</li></ul></div>
+    grid = lambda items: '<div class="prompt-grid">' + ''.join(prompt(t, x) for t, x in items) + '</div>'
+    prompts = f'''<div class="page-head"><div class="wrap"><h1>Prompts and team templates</h1>
+<p>Start from a template or copy an example and change the details. A good prompt names the goal, the project context and how you will know it is done.</p></div></div>
+<section><div class="wrap"><h2>Templates</h2>
+<p>Replace everything in angle brackets. Delete the lines you do not need.</p>
+{grid(TEMPLATES)}
+</div></section>
+<section style="padding-top:0"><div class="wrap"><h2>One specialist at a time</h2>
+{''.join(f'<h3 class="group">{group}</h3>' + grid(items) for group, items in SINGLE_PROMPTS)}</div></section>
+<section style="padding-top:0"><div class="wrap"><h2>Team plays</h2>
+<p>Claude coordinates the agents and passes results between them. Say what can run in parallel, what waits, and where it must stop.</p>
+{''.join(prompt(t, x) for t, x in TEAM_PROMPTS)}</div></section>
+<section style="padding-top:0"><div class="wrap"><h2>Commands</h2>
+<p>Typed as they are. With the plugin install, add the prefix, for example /gltf-gamedev-kit:profile.</p>
+{grid(COMMAND_PROMPTS)}
+<div class="tips sheet"><h3>Habits that pay off</h3>
+<ul class="plain-list"><li>Ask for evidence: a log, numbers or screenshots.</li>
+<li>Have agents stop and report before costly or irreversible steps.</li>
+<li>Give each file one writer when agents run in parallel.</li>
+<li>Use one agent for small work. A team costs more and only helps when tasks are independent.</li></ul></div>
 </div></section>
 '''
     tested = '''<div class="page-head"><div class="wrap"><h1>What was tested, and what was not</h1>
@@ -253,11 +355,13 @@ NET_SERVER <span class="ok">PASS</span> flood_inputs_accepted=70 of 300</pre>
 <ul class="plain-list">
 <li><strong>Algorithms.</strong> Self-tests in every skill. glTF math compared with three.js, the meshopt decoder with meshoptimizer 1.3, the random generator with the PCG reference output.</li>
 <li><strong>Godot.</strong> The gameplay scripts pass 41 checks in Godot 4.8 and 4.4. A network test runs a server, a moving client and a watching client as separate processes, with a dedicated server and with a host that also plays: spawning, prediction, reconciliation, fixed-rate snapshots, interpolation and an input flood limit, also through 150 ms of lag with packet loss. Import rules, runtime loading, the extension example and the sample shader were run in 4.8.</li>
-<li><strong>Browser.</strong> The three.js, Babylon.js and PlayCanvas examples and a WebGPU shader covering the GLSL-to-WGSL table ran in Chrome. The smoke test ran against the model viewer.</li>
+<li><strong>Browser.</strong> The three.js, Babylon.js and PlayCanvas examples and a WebGPU shader covering the GLSL-to-WGSL table ran in Chrome. The smoke test ran against the model viewer. The viewer's motion blending and generated clips were driven in headless Chromium with a test mannequin, CesiumMan (with and without its clip) and Fox.</li>
 <li><strong>Tools.</strong> The repository scan ran on Godot's demo projects, the asset check on Khronos sample models, the Godot playtest tool on a project with broken scripts, scenes and shaders.</li>
 <li><strong>Agents.</strong> Fresh Claude agents followed the kit's files on real projects: <code>/learn-game</code> on Godot's platformer demo, the playtester on a project with a planted bug, which it found, and the Godot developer building a two-player online game that held up under lag. What they tripped over is fixed.</li>
 <li><strong>Skill selection.</strong> Two independent Claude agents saw only the skill names and descriptions and chose a skill for 34 test messages, six of them unrelated to games. Both chose an acceptable skill, or none, for all 34. This stands in for a live session; it is not one.</li>
 <li><strong>Tuning numbers.</strong> Bot skill levels and the matchmaking window were simulated; the results are in the reference files.</li>
+<li><strong>Performance, Blender and translation tools.</strong> Self-tests. The Blender script ran on Blender 5.3, including a skinned, animated model and a mesh with shape keys. The frame recorder ran headless in Godot 4.8 and 4.4, where GPU time reads zero. The export workflow's Godot commands built Windows, Linux and Web from a test project with 4.8; the workflow itself has not run in GitHub Actions.</li>
+<li><strong>Risk scanner.</strong> Self-test, and a run over Godot's 140 demo projects, which led to fewer false alarms. Some findings there are harmless: each one is a place to read, not a proven bug.</li>
 <li><strong>Bevy.</strong> glTF loading compiles against 0.20.1.</li>
 </ul></div>
 <div><h2>Not tested</h2>
@@ -265,6 +369,7 @@ NET_SERVER <span class="ok">PASS</span> flood_inputs_accepted=70 of 300</pre>
 <li>Skill selection inside a live Claude Code session with the plugin installed.</li>
 <li>Unreal and Unity specifics. Those notes are compiled from their documentation; nothing was run in those engines.</li>
 <li>Real phones, real GPUs and real networks.</li>
+<li>Skill and agent selection for the six skills and nine agents added in 1.9.0. Store uploads, and the Unity notes and Unreal notes.</li>
 </ul>
 <p style="margin-top:1rem">Budgets, genre values and tuning numbers are starting points, not standards.</p>
 <h2 style="margin-top:3rem">Run the checks yourself</h2>
@@ -275,7 +380,7 @@ python3 tools/test_godot.py --godot /path/to/godot --lag</pre>
 </div></div></section>
 <section style="padding-top:0"><div class="wrap split">
 <div><h2>Token cost</h2>
-<p style="margin-top:0.9rem">About 920 tokens are added to every session: names and one-line descriptions. A skill's short guide loads when it triggers; reference files and code load only when read. Agents preload one or two skills and fetch others when needed. The validator enforces the budget.</p></div>
+<p style="margin-top:0.9rem">About 1,300 tokens are added to every session: names and one-line descriptions. A skill's short guide loads when it triggers; reference files and code load only when read. Agents preload one or two skills and fetch others when needed. The validator enforces the budget.</p></div>
 <div><h2>Sources and thanks</h2>
 <p style="margin-top:0.9rem">Summaries of the <a href="https://github.com/KhronosGroup/glTF">Khronos glTF specification</a> (CC-BY 4.0), the <a href="https://github.com/godotengine/godot-docs">Godot documentation</a> and <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a>.</p>
 <p style="margin-top:0.9rem">Workflow ideas, with no text or code copied, from <a href="https://github.com/donchitos/Claude-Code-Game-Studios">Claude-Code-Game-Studios</a>, <a href="https://github.com/majidmanzarpour/threejs-game-skills">threejs-game-skills</a>, <a href="https://github.com/gamedev-skills/awesome-gamedev-agent-skills">awesome-gamedev-agent-skills</a> and <a href="https://github.com/EL4CTEO/godot-skills">godot-skills</a>.</p></div>

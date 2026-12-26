@@ -1,0 +1,38 @@
+# Copy to .github/workflows/export.yml. Needs a committed export_presets.cfg with these presets.
+name: export
+on:
+  push:
+    tags: ['v*']
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      GODOT_VERSION: "4.8"
+    strategy:
+      matrix:
+        include:
+          - { preset: "Windows Desktop", file: game.exe }
+          - { preset: "Linux", file: game.x86_64 }
+          - { preset: "Web", file: index.html }
+    steps:
+      - uses: actions/checkout@v4
+        with: { lfs: true }
+      - name: Install Godot and templates
+        run: |
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          wget -q "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip" "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          unzip -q "Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" godot
+          dir="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$dir"
+          unzip -q "Godot_v${GODOT_VERSION}-stable_export_templates.tpz" && mv templates/* "$dir/"
+      - name: Export
+        run: |
+          mkdir -p build
+          ./godot --headless --path . --import
+          ./godot --headless --path . --export-release "${{ matrix.preset }}" "build/${{ matrix.file }}"
+          test -s "build/${{ matrix.file }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.preset }}
+          path: build/

@@ -28,3 +28,5 @@ For system design use game-architecture; for animation, fps-character-animation.
 ## Review format
 Findings ordered by severity, each with file and line, what breaks in play, and the fix.
 Separate measured facts from opinion. Do not ask for a rewrite when a local fix is enough.
+
+Deeper: game-performance (profiling), game-accessibility, game-release.

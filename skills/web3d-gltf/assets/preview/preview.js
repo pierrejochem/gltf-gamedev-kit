@@ -2,7 +2,7 @@
 window.createImageBitmap = undefined; // textures via <img blob:>, which the page policy allows
 const THREE = await import('three');
 const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
-const Skel = await import('three/addons/utils/SkeletonUtils.js');
+const { gaitWeights, cycleRate, approach, mapBones, strideInfo, directionWeights } = await import('./motion.js');
 let meshopt = null;
 try { meshopt = (await import('three/addons/libs/meshopt_decoder.module.js')).MeshoptDecoder; await meshopt.ready; } catch { meshopt = null; }
 
@@ -95,8 +95,9 @@ const actor = new THREE.Group(), facing = new THREE.Group(); actor.add(facing); 
 let model, clips = [], mixer, actions = [], current = null, helper = null, head = null, spineBones = [], rootBones = [], restore = [];
 let height = 1.8, mode = 'play', cam = 'third', yaw = Math.PI, pitch = 0, orbitYaw = 0.6, orbitPitch = 0.15, orbitDist = 1;
 let velY = 0, travelled = 0, sway = 0, swayV = 0;
-const flags = { run: false, inplace: true, flip: false, gun: true, pause: false, bones: false, wire: false };
-const map = { idle: -1, walk: -1, run: -1, jump: -1 };
+const flags = { run: false, inplace: true, flip: false, gun: true, match: true, pause: false, bones: false, wire: false };
+const map = { idle: -1, walk: -1, run: -1, jump: -1, back: -1, left: -1, right: -1 };
+let bones = {}, gait = {}, vel = [0, 0], phase = 0, air = 0, airTime = 0, weights = gaitWeights(0, 1.5, 4.5);
 
 function dispose(o) {
   o.traverse(n => {
@@ -138,7 +139,21 @@ function show(gltf, label, notes = []) {
   map.walk = find([/walk.*(f|fwd|forward)([_\W]|$)/i, /walk/i]);
   map.run = find([/(run|sprint|jog).*(f|fwd|forward)([_\W]|$)/i, /run|sprint|jog/i]);
   map.jump = find([/jump/i]);
-  if (clips.length && map.idle < 0 && map.walk < 0 && map.run < 0) map.walk = 0;
+  map.back = find([/(walk|run|jog).*(back|bwd|backward)/i, /back(ward)?.*(walk|run)/i]);
+  map.left = find([/(walk|run|jog|strafe).*(left|_l\b)/i, /strafe.*l/i]);
+  map.right = find([/(walk|run|jog|strafe).*(right|_r\b)/i, /strafe.*r/i]);
+  const byName = new Map(); holder.traverse(n => { if (n.name && !n.isMesh && !byName.has(n.name)) byName.set(n.name, n); });
+  const found = mapBones([...byName.keys()]);
+  bones = Object.fromEntries(Object.entries(found).map(([k, v]) => [k, byName.get(v)]));
+  const canGenerate = ['hips', 'thighL', 'shinL', 'footL', 'thighR', 'shinR', 'footR'].every(k => bones[k]);
+  if (map.walk < 0 && map.run < 0 && canGenerate) {
+    // a rig without locomotion clips: make some, keeping the clips the file has
+    const made = generateClips(bones), base = clips.length;
+    clips = clips.concat(made); actions.push(...made.map(a => mixer.clipAction(a)));
+    for (const [i, k] of ['idle', 'walk', 'run', 'jump'].entries()) if (map[k] < 0) map[k] = base + i;
+    notes.push('This rig has no walk or run clip, so the preview generated them from its bones. They test the rig, not the final animation.');
+  } else if (clips.length && map.idle < 0 && map.walk < 0 && map.run < 0) map.walk = 0;
+  measureGaits(); vel = [0, 0]; phase = 0; air = 0;
   buildUI();
   $('name').textContent = label;
   const info = [['Triangles', Math.round(tris).toLocaleString()], ['Meshes (draw calls, about)', meshes], ['Materials / textures', `${mats.size} / ${texs.size}`], ['Bones', joints.size], ['Clips', clips.length], ['Size W×H×D', `${size.x.toFixed(2)} × ${size.y.toFixed(2)} × ${size.z.toFixed(2)} m`]];
@@ -149,16 +164,125 @@ function show(gltf, label, notes = []) {
   applyFlags(); orbitDist = 1; if (mode === 'inspect') playClip(0);
 }
 
-function fade(i, scale = 1) {
-  const a = actions[i] || null;
-  if (a !== current) {
-    current?.fadeOut(0.15);
-    if (a) { a.reset().setLoop(i === map.jump && mode === 'play' ? THREE.LoopOnce : THREE.LoopRepeat); a.clampWhenFinished = true; a.fadeIn(0.15).play(); }
-    current = a;
+// Procedural clips for any humanoid rig: each joint is turned about the character's side axis,
+// relative to its rest pose, so bone axes and naming conventions do not matter.
+function generateClips(rig) {
+  model.updateMatrixWorld(true);
+  const rootQ = actor.getWorldQuaternion(new THREE.Quaternion()).invert();
+  const restWorld = o => rootQ.clone().multiply(o.getWorldQuaternion(new THREE.Quaternion()));
+  const info = {};
+  for (const [key, bone] of Object.entries(rig)) info[key] = { bone, rest: bone.quaternion.clone(), parent: restWorld(bone.parent) };
+  // the character's own side and front, taken from its hips, so a model facing -Z works too
+  const X = actor.worldToLocal(rig.thighL.getWorldPosition(V())).sub(actor.worldToLocal(rig.thighR.getWorldPosition(V()))).setY(0).normalize();
+  const Z = X.clone().cross(V(0, 1, 0)), turn = new THREE.Quaternion(), delta = new THREE.Quaternion();
+  // arms of a T- or A-pose are first lowered to the sides
+  const lower = {};
+  for (const [s, child] of [['L', rig.foreArmL], ['R', rig.foreArmR]]) {
+    const arm = rig['upperArm' + s];
+    if (!arm || !child) continue;
+    const from = actor.worldToLocal(arm.getWorldPosition(V())), dir = actor.worldToLocal(child.getWorldPosition(V())).sub(from).normalize();
+    const to = V(Math.sign(dir.x || 1) * 0.12, -1, 0).normalize();
+    lower['upperArm' + s] = new THREE.Quaternion().setFromUnitVectors(dir, to);
   }
-  if (a) a.timeScale = scale;
+  const hips = rig.hips, hipRest = hips.position.clone();
+  const up = V(0, 1, 0).applyQuaternion(hips.parent.getWorldQuaternion(new THREE.Quaternion()).invert());
+  up.divideScalar(hips.parent.getWorldScale(V()).y || 1);
+  const make = (name, duration, pose) => {
+    const N = 32, times = [], rot = {}, lift = [];
+    for (let i = 0; i <= N; i++) {
+      const p = i / N, f = pose(p); times.push(p * duration);
+      lift.push(...hipRest.clone().addScaledVector(up, (f.y || 0) * height).toArray());
+      for (const [key, d] of Object.entries(info)) {
+        const [pitchX = 0, rollZ = 0] = f.r[key] || [];
+        delta.setFromAxisAngle(X, pitchX);
+        if (rollZ) delta.premultiply(turn.setFromAxisAngle(Z, rollZ));
+        if (lower[key]) delta.multiply(lower[key]);
+        const local = d.parent.clone().invert().multiply(delta).multiply(d.parent).multiply(d.rest);
+        (rot[key] ||= []).push(local.x, local.y, local.z, local.w);
+      }
+    }
+    const tracks = Object.entries(rot).map(([key, v]) => new THREE.QuaternionKeyframeTrack(info[key].bone.uuid + '.quaternion', times, v));
+    tracks.push(new THREE.VectorKeyframeTrack(hips.uuid + '.position', times, lift));
+    return new THREE.AnimationClip(name, duration, tracks);
+  };
+  const TAU = Math.PI * 2;
+  // +x rotation swings a hanging limb backwards, so forward swing is negative
+  const cycle = (leg, knee, arm, bob, lean, elbow) => p => {
+    const r = { spine: [lean, 0] };
+    for (const [s, o] of [['L', 0], ['R', 0.5]]) {
+      const a = TAU * (p + o), thigh = -leg * Math.sin(a) - lean * 0.3, shin = 0.08 + knee * Math.max(0, Math.cos(a));
+      r['thigh' + s] = [thigh, 0]; r['shin' + s] = [shin, 0]; r['foot' + s] = [0.2 * Math.sin(a) - shin * 0.3, 0];
+      r['upperArm' + s] = [arm * Math.sin(a), 0]; r['foreArm' + s] = [-elbow, 0];
+    }
+    return { r, y: bob * Math.cos(2 * TAU * p) - bob };
+  };
+  return [
+    make('Generated idle', 4, p => ({ r: { spine: [0.015 * Math.sin(TAU * p), 0], chest: [0.02 * Math.sin(TAU * p), 0], head: [-0.015 * Math.sin(TAU * p), 0], foreArmL: [-0.12, 0], foreArmR: [-0.12, 0] }, y: 0.003 * Math.sin(TAU * p) })),
+    make('Generated walk', 1.1, cycle(0.45, 0.9, 0.35, 0.014, 0.05, 0.25)),
+    make('Generated run', 0.7, cycle(0.85, 1.7, 0.9, 0.028, 0.22, 1.4)),
+    make('Generated jump', 0.8, p => {
+      const k = Math.sin(Math.PI * p), r = { spine: [0.15 * k, 0] };
+      for (const s of ['L', 'R']) { r['thigh' + s] = [-0.9 * k, 0]; r['shin' + s] = [1.5 * k, 0]; r['foot' + s] = [-0.3 * k, 0]; r['upperArm' + s] = [-0.6 * k, 0]; r['foreArm' + s] = [-0.6 * k, 0]; }
+      return { r };
+    }),
+  ];
 }
-function playClip(i) { mixer.stopAllAction(); current = actions[i] || null; current?.reset().setLoop(THREE.LoopRepeat).play(); $('clip').value = current ? i : -1; if (!current) { $('scrub').value = 0; $('ot').textContent = ''; } }
+
+// Sample walk and run once to learn how fast their feet move and when the left foot plants.
+function measureGaits() {
+  gait = {};
+  if (!bones.footL || !bones.footR) return;
+  for (const i of [map.walk, map.run, map.back, map.left, map.right]) {
+    const a = actions[i];
+    if (!a || gait[i] !== undefined) continue;
+    mixer.stopAllAction(); a.reset().play();
+    const duration = a.getClip().duration, feet = [[], []];
+    for (let n = 0; n < 48; n++) {
+      a.time = duration * n / 48; mixer.update(0); actor.updateMatrixWorld(true);
+      [bones.footL, bones.footR].forEach((f, side) => { const w = actor.worldToLocal(f.getWorldPosition(V()));
+        // forward position relative to the hips, so clips with root motion measure the same
+        feet[side].push({ y: w.y, z: w.z - (bones.hips ? actor.worldToLocal(bones.hips.getWorldPosition(V())).z : 0) }); });
+    }
+    gait[i] = strideInfo(feet[0], feet[1], duration);
+  }
+  mixer.stopAllAction();
+}
+
+// Blend idle, walk and run by speed, with both gaits on one shared phase.
+function locomotion(speed, dirX, dirZ, dt) {
+  const walkV = +$('vw').value, runV = +$('vr').value;
+  weights = gaitWeights(speed, walkV, runV);
+  let walkI = map.walk >= 0 ? map.walk : map.run, runI = map.run >= 0 ? map.run : walkI, reverse = 1;
+  // facing away from the movement (aim locked): use strafe and back clips, or play the walk backwards
+  const dirs = directionWeights(dirX, dirZ), side = dirs.left > dirs.right ? 'left' : 'right';
+  if (dirs.back > 0.5) { if (map.back >= 0) walkI = runI = map.back; else reverse = -1; }
+  else if (dirs[side] > 0.5 && map[side] >= 0) walkI = runI = map[side];
+  const strideOf = (i, fallback) => (gait[i]?.stride) || fallback;
+  const walkStride = strideOf(walkI, walkV * (actions[walkI]?.getClip().duration || 1));
+  const runStride = strideOf(runI, runV * (actions[runI]?.getClip().duration || 0.7));
+  let rate = cycleRate(speed, weights, walkStride, runStride);
+  if (!flags.match && rate) rate = weights.run > 0.5 ? 1 / actions[runI].getClip().duration : 1 / actions[walkI].getClip().duration;
+  phase = THREE.MathUtils.euclideanModulo(phase + reverse * rate * dt, 1);
+  air += ((actor.position.y > 0 ? 1 : 0) - air) * (1 - Math.exp(-20 * dt));
+  const want = new Map(), add = (i, w) => { if (actions[i] && w > 0.001) want.set(i, (want.get(i) || 0) + w); };
+  const ground = map.jump >= 0 ? 1 - air : 1;
+  add(map.idle, weights.idle * ground); add(walkI, weights.walk * ground); add(runI, weights.run * ground);
+  if (map.jump >= 0) add(map.jump, air);
+  actions.forEach((a, i) => {
+    const w = want.get(i);
+    if (!w) { if (a.isScheduled()) a.stop(); return; }
+    if (!a.isScheduled()) a.reset().setLoop(THREE.LoopRepeat).play();
+    a.setEffectiveWeight(w);
+    if (i === map.idle) a.timeScale = 1;
+    else {
+      a.timeScale = 0; // driven by the shared phase
+      const d = a.getClip().duration;
+      a.time = i === map.jump ? Math.min(airTime / 0.86, 0.99) * d : ((phase + (gait[i]?.start || 0)) % 1) * d;
+    }
+  });
+}
+
+function playClip(i) { mixer.stopAllAction(); current = actions[i] || null; current?.reset().setLoop(THREE.LoopRepeat).setEffectiveWeight(1).setEffectiveTimeScale(1).play(); $('clip').value = current ? i : -1; if (!current) { $('scrub').value = 0; $('ot').textContent = ''; } }
 
 // ---------- UI ----------
 const press = (id, on) => $(id).setAttribute('aria-pressed', String(on));
@@ -167,7 +291,7 @@ function buildUI() {
   $('map').replaceChildren(...Object.keys(map).map(k => {
     const l = document.createElement('label'), s = document.createElement('select');
     s.append(new Option('none', -1), ...clips.map((a, i) => new Option(a.name || 'clip ' + i, i))); s.value = map[k];
-    s.onchange = () => { map[k] = +s.value; mixer.stopAllAction(); current = null; };
+    s.onchange = () => { map[k] = +s.value; measureGaits(); };
     l.append(k[0].toUpperCase() + k.slice(1), s); return l;
   }));
 }
@@ -181,7 +305,7 @@ function applyFlags() {
   if (helper) helper.visible = flags.bones;
   model.traverse(n => { if (n.isMesh) for (const m of [n.material].flat()) m.wireframe = flags.wire; });
 }
-for (const k of Object.keys(flags)) $(k).onclick = () => { flags[k] = !flags[k]; press(k, flags[k]); applyFlags(); };
+for (const k of Object.keys(flags)) $(k).onclick = () => { flags[k] = !flags[k]; press(k, flags[k]); applyFlags(); if (k === 'flip') measureGaits(); };
 function setMode(m) {
   mode = m; press('mPlay', m === 'play'); press('mInspect', m === 'inspect');
   $('play').hidden = m !== 'play'; $('inspect').hidden = m !== 'inspect'; $('stick').hidden = $('acts').hidden = m !== 'play';
@@ -199,7 +323,7 @@ const keys = new Set(), stick = { x: 0, y: 0 };
 addEventListener('keydown', e => { if (e.target.closest?.('select,input')) return; keys.add(e.code); if (e.code === 'Space') { e.preventDefault(); jump(); } });
 addEventListener('keyup', e => keys.delete(e.code));
 addEventListener('blur', () => keys.clear());
-function jump() { if (mode === 'play' && actor.position.y === 0) { velY = 4.2; if (map.jump >= 0) fade(map.jump, clips[map.jump].duration / 0.86); } }
+function jump() { if (mode === 'play' && actor.position.y === 0) { velY = 4.2; airTime = 0; } }
 $('jump').onclick = jump;
 let stickId = null;
 const moveStick = e => { const r = $('stick').getBoundingClientRect(); let x = (e.clientX - r.left - 56) / 44, y = (e.clientY - r.top - 56) / 44; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } stick.x = x; stick.y = y; $('knob').style.transform = `translate(${x * 34}px,${y * 34}px)`; };
@@ -288,21 +412,26 @@ function step(dt) {
     let z = -stick.y + (keys.has('KeyW') ? 1 : 0) - (keys.has('KeyS') ? 1 : 0);
     const l = Math.hypot(x, z); if (l > 1) { x /= l; z /= l; } moving = Math.min(l, 1);
     const running = flags.run || keys.has('ShiftLeft') || keys.has('ShiftRight');
-    speed = (running ? +$('vr').value : +$('vw').value) * moving;
+    const top = (running ? +$('vr').value : +$('vw').value) * moving;
     const fwd = V(Math.sin(yaw), 0, Math.cos(yaw)), right = V(-fwd.z, 0, fwd.x);
     const dir = fwd.clone().multiplyScalar(z).addScaledVector(right, x);
-    if (moving > 0.05) actor.position.addScaledVector(dir.normalize(), speed * dt);
+    if (moving > 0.05) dir.normalize();
+    // speed builds up and dies down instead of switching
+    vel = approach(vel, moving > 0.05 ? [dir.x * top, dir.z * top] : [0, 0], moving > 0.05 ? 12 : 16, dt);
+    speed = Math.hypot(vel[0], vel[1]);
+    actor.position.x += vel[0] * dt; actor.position.z += vel[1] * dt;
     travelled += speed * dt;
     const aimLocked = cam === 'first' || cam === 'shoulder';
     const goal = aimLocked || moving <= 0.05 ? (aimLocked ? yaw : actor.rotation.y) : Math.atan2(dir.x, dir.z);
     const d = THREE.MathUtils.euclideanModulo(goal - actor.rotation.y + Math.PI, Math.PI * 2) - Math.PI;
     actor.rotation.y += d * (1 - Math.exp(-14 * dt));
     if (velY || actor.position.y > 0) { velY -= 9.81 * dt; actor.position.y = Math.max(0, actor.position.y + velY * dt); if (actor.position.y === 0) velY = 0; }
-    if (actor.position.y === 0) {
-      if (moving <= 0.05) { if (map.idle >= 0) fade(map.idle); else { current?.fadeOut(0.2); current = null; } }
-      else if (running && map.run >= 0) fade(map.run, THREE.MathUtils.clamp(speed / 4.5, 0.6, 1.5));
-      else fade(map.walk >= 0 ? map.walk : map.run, THREE.MathUtils.clamp(speed / 1.5, 0.5, 2));
-    }
+    if (actor.position.y > 0) airTime += dt;
+    // movement direction as the character sees it
+    const facingY = actor.rotation.y, vx = speed ? vel[0] / speed : 0, vz = speed ? vel[1] / speed : 1;
+    locomotion(speed, -(vx * Math.cos(facingY) - vz * Math.sin(facingY)), vx * Math.sin(facingY) + vz * Math.cos(facingY), dt);
+    $('motion').textContent = `${speed.toFixed(1)} m/s. Idle ${Math.round(weights.idle * 100)}%, walk ${Math.round(weights.walk * 100)}%, run ${Math.round(weights.run * 100)}%.` +
+      (gait[map.walk] ? ` Walk clip made for ${gait[map.walk].speed.toFixed(1)} m/s.` : '');
     mixer.update(dt);
   } else mixer.update(flags.pause ? 0 : dt * +$('spd').value);
 
@@ -360,4 +489,4 @@ new ResizeObserver(() => { const r = $('view').getBoundingClientRect(); renderer
 show(mannequin(), 'Test mannequin', []);
 say('Built-in test mannequin. Tap "Open model" to try your own GLB; it stays on your device.');
 renderer.setAnimationLoop(t => { clock.update(t); step(Math.min(clock.getDelta(), 0.05)); renderer.render(scene, camera); });
-window.preview = { load, step, renderer, scene, camera, actor, keys, setMode };
+window.preview = { load, step, renderer, scene, camera, actor, keys, setMode, motion: () => ({ speed: Math.hypot(...vel), phase, weights, map: { ...map }, gait, clips: clips.map(a => a.name), bones: Object.keys(bones), running: actions.map((a, i) => a.isScheduled() ? [i, +a.getEffectiveWeight().toFixed(2)] : null).filter(Boolean) }) };

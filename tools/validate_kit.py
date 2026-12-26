@@ -39,6 +39,8 @@ for script in glob.glob('skills/*/scripts/*.py'):
     except SyntaxError as e: errors.append(f'{script}: {e}')
 import shutil
 if shutil.which('node'):
+    r = subprocess.run(['node', 'tools/test_motion.mjs'], capture_output=True, text=True)
+    if r.returncode: errors.append(f'tools/test_motion.mjs: {r.stderr.strip()[-300:]}')
     for script in glob.glob('skills/*/scripts/*.mjs'):
         r = subprocess.run(['node', '--check', script], capture_output=True, text=True)
         if r.returncode: errors.append(f'{script}: {r.stderr.strip()[-200:]}')
@@ -49,7 +51,7 @@ for p in glob.glob('skills/*/SKILL.md') + glob.glob('agents/*.md') + glob.glob('
     if n > 200: errors.append(f'{p}: description {n} chars, limit 200')
     if p.startswith('agents') and len(d.get('skills', [])) > 2: errors.append(f'{p}: preload at most 2 skills')
     if p.endswith('SKILL.md') and text.count('\n') > 90: errors.append(f'{p}: over 90 lines, move detail to references/')
-if total > 3300: errors.append(f'descriptions total {total} chars, budget 3300')
+if total > 4800: errors.append(f'descriptions total {total} chars, budget 4800')
 # website: local links resolve, and the viewer copy matches the skill's viewer
 for page in glob.glob('docs/*.html'):
     for target in re.findall(r'(?:href|src)="([^"#:]+)(?:#[^"]*)?"', open(page, encoding='utf-8').read()):
@@ -57,6 +59,15 @@ for page in glob.glob('docs/*.html'):
         if not (os.path.isfile(path) or os.path.isfile(os.path.join(path, 'index.html'))): errors.append(f'{page}: broken link {target}')
 r = subprocess.run([sys.executable, 'tools/build_site.py', '--check'], capture_output=True, text=True)
 if r.returncode: errors.append(r.stderr.strip())
+# example prompts: name only what exists, and show every agent and command
+import html as _html
+shown = _html.unescape(open('docs/prompts.html', encoding='utf-8').read()) if os.path.exists('docs/prompts.html') else ''
+agent_names = {os.path.basename(p)[:-3] for p in glob.glob('agents/*.md')}
+command_names = {os.path.basename(p)[:-3] for p in glob.glob('commands/*.md')}
+blocks = ' '.join(re.findall(r'<pre class="cmd wraps">(.*?)</pre>', shown, re.S))
+for a in sorted(agent_names - set(re.findall(r'[\w-]+', blocks))): errors.append(f'docs/prompts.html: no prompt uses agent {a}')
+for c in sorted(command_names - set(re.findall(r'(?<![\w/])/([a-z][\w-]+)', blocks))): errors.append(f'docs/prompts.html: no prompt uses command /{c}')
+for a in sorted(set(re.findall(r'\b([a-z0-9]+(?:-[a-z0-9]+)*-(?:engineer|developer|designer|animator|analyst|architect|optimizer|playtester|reviewer|artist))\b', blocks)) - agent_names): errors.append(f'docs/prompts.html: unknown agent {a}')
 version = json.load(open('.claude-plugin/plugin.json'))['version']
 readme = open('README.md', encoding='utf-8').read()
 counts = f"{len(skills)} skills, {len(glob.glob('agents/*.md'))} agents"

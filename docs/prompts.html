@@ -22,34 +22,91 @@
 <nav aria-label="Site"><a href="index.html">Overview</a><a href="prompts.html" aria-current="page">Prompts</a><a href="tested.html">Tested</a><a href="viewer/">Viewer</a><a href="https://github.com/pierrejochem/gltf-gamedev-kit">GitHub</a></nav>
 </div></header>
 <main>
-<div class="page-head"><div class="wrap"><h1>Example prompts</h1>
-<p>Copy one and change the details. Skills load on their own when a request matches; name an agent when you want that specialist, and say what done looks like.</p></div></div>
-<section><div class="wrap"><h2>One specialist at a time</h2>
-<div class="prompt-grid"><div class="prompt"><h3>Get to know a project</h3><pre class="cmd wraps">/learn-game</pre></div><div class="prompt"><h3>Plan a game</h3><pre class="cmd wraps">Use the game3d-architect agent: plan a 4v4 arena shooter for the browser. Engine choice, netcode model, tick rate, bandwidth per player, and milestones that are each playable.</pre></div><div class="prompt"><h3>Pick an engine</h3><pre class="cmd wraps">We are three people making a stylized co-op game for PC and Switch. Godot, Unity or Unreal? Give the deciding factors and a one-week prototype to settle it.</pre></div><div class="prompt"><h3>Character movement</h3><pre class="cmd wraps">Use the godot-3d-developer agent: add first-person movement to player.tscn with the kit&#x27;s controller, jump height 1.2 m, then playtest it.</pre></div><div class="prompt"><h3>Animation</h3><pre class="cmd wraps">Use the fps-character-animator agent: my character&#x27;s feet slide when strafing. Blend idle, walk and run by speed and fix the sliding.</pre></div><div class="prompt"><h3>Multiplayer</h3><pre class="cmd wraps">Make this a 2-player online game with a dedicated server. My own player must feel instant at 150 ms ping. Prove it with the lag proxy.</pre></div><div class="prompt"><h3>Bots</h3><pre class="cmd wraps">Add bots that fill empty slots, with easy, normal and hard levels. They must use the same input path as players. Show win rates between the levels.</pre></div><div class="prompt"><h3>Level design</h3><pre class="cmd wraps">Here is my blockout as a top-down grid. Check sightlines, time to first contact, chokepoints and spawn safety, and suggest three changes.</pre></div><div class="prompt"><h3>Browser game</h3><pre class="cmd wraps">Use the web3d-developer agent: load hero.glb in three.js with meshopt and KTX2 support and cross-fade Walk to Run in 0.2 s.</pre></div><div class="prompt"><h3>Shaders</h3><pre class="cmd wraps">My material is pink in the exported build but fine in the editor. Find out why.</pre></div><div class="prompt"><h3>HUD and sound</h3><pre class="cmd wraps">Design the HUD for a shooter that works with gamepad and touch, and set up audio buses with volume sliders.</pre></div><div class="prompt"><h3>Asset size</h3><pre class="cmd wraps">Use the asset-pipeline-optimizer agent: assets/models is 180 MB. Get the web build under 40 MB without visible loss and add a budget check to CI.</pre></div><div class="prompt"><h3>Your own loader</h3><pre class="cmd wraps">Use the gltf-loader-engineer agent: my C++ loader shows skinned meshes exploded. Check my joint matrices against the reference math.</pre></div><div class="prompt"><h3>Proof</h3><pre class="cmd wraps">/playtest jumping and landing</pre></div><div class="prompt"><h3>Review</h3><pre class="cmd wraps">/review-game</pre></div><div class="prompt"><h3>Asset budgets</h3><pre class="cmd wraps">/check-assets assets/models</pre></div></div></div></section>
-<section style="padding-top:0"><div class="wrap"><h2>As a team</h2>
-<p>Ask for several agents in one prompt. Say which work is independent, so it can run in parallel, and which depends on an earlier result.</p>
-<div class="prompt"><h3>Feature from plan to proof</h3><pre class="cmd wraps">Add online co-op for 4 players to this Godot project. Work as a team:
-1. game3d-architect: choose the authority model and write the plan with risks.
-2. godot-3d-developer: implement it from the kit&#x27;s network scripts.
-3. game-playtester: test with a server and two clients through the lag proxy.
-Stop after step 1 and show me the plan before any code changes.</pre></div><div class="prompt"><h3>New character, in parallel</h3><pre class="cmd wraps">We are adding a new enemy from models/raider.glb. In parallel:
-- asset-pipeline-optimizer: check it against our budgets and make a web version.
-- fps-character-animator: list the clips we need and design the locomotion and hit reactions.
-- godot-3d-developer: import it and wire up navigation and the animation tree.
-Then game-playtester runs the level and reports with screenshots.</pre></div><div class="prompt"><h3>New map</h3><pre class="cmd wraps">Design a 5v5 map for our shooter. game3d-architect proposes a three-lane layout as a grid and runs the level analysis (timings, sightlines, chokes, spawns). godot-3d-developer builds the blockout from modular pieces. game-playtester runs it and reports where players can get stuck.</pre></div><div class="prompt"><h3>Release check, in parallel</h3><pre class="cmd wraps">We want to ship on Friday. In parallel and read-only:
-- gltf-qa-reviewer: review all changes since the last tag.
-- asset-pipeline-optimizer: run the budget check on every model.
-- game-playtester: smoke-test desktop and phone viewport sizes.
-Then give me one go / no-go list, ordered by severity, with evidence for each item.</pre></div><div class="prompt"><h3>Take over an existing game</h3><pre class="cmd wraps">game-repo-analyst: learn this repository and write the profile. Then game3d-architect: from that profile, list the five biggest technical risks and what to fix first.</pre></div>
-<div class="tips sheet"><h3>Three habits that pay off</h3>
-<ul class="plain-list"><li>Ask for evidence: "show the log", "with screenshots".</li>
-<li>Ask agents to stop and report before costly or irreversible steps.</li>
-<li>Keep read-only roles, the reviewer and the playtester, read-only.</li></ul></div>
+<div class="page-head"><div class="wrap"><h1>Prompts and team templates</h1>
+<p>Start from a template or copy an example and change the details. A good prompt names the goal, the project context and how you will know it is done.</p></div></div>
+<section><div class="wrap"><h2>Templates</h2>
+<p>Replace everything in angle brackets. Delete the lines you do not need.</p>
+<div class="prompt-grid"><div class="prompt"><h3>One agent</h3><pre class="cmd wraps">Use the &lt;agent&gt; agent.
+Goal: &lt;what a player can do, or what gets better, when this is finished&gt;
+Context: &lt;engine and version, target device, the files or scenes involved&gt;
+Done when: &lt;two or three checks someone can observe or measure&gt;
+Do not: &lt;what must stay unchanged&gt;
+Finish with: what you changed, what you ran, and what you did not test.</pre></div><div class="prompt"><h3>A team</h3><pre class="cmd wraps">Goal: &lt;the outcome for the player&gt;
+Context: &lt;engine and version, platforms, relevant folders&gt;
+Done when: &lt;two to four observable checks&gt;
+Out of scope: &lt;what nobody should touch&gt;
+
+Team:
+1. &lt;agent&gt;: &lt;task&gt;. Delivers &lt;plan, file or report&gt;.
+2. &lt;agent&gt;: &lt;task&gt;. Starts after 1.
+3. &lt;agent&gt;: &lt;task&gt;. Can run at the same time as 2; only changes &lt;folder&gt;.
+4. game-playtester: checks every &quot;Done when&quot; line and changes nothing.
+
+How to work:
+- Run independent steps as parallel subagents, with one writer per file.
+- Give each agent the goal, the done checks and the earlier results.
+- Stop and show me &lt;the plan or decision&gt; before &lt;the costly step&gt;.
+- Report each check as PASS, FAIL or NOT TESTED, with the log or screenshot.</pre></div></div>
+</div></section>
+<section style="padding-top:0"><div class="wrap"><h2>One specialist at a time</h2>
+<h3 class="group">Start and plan</h3><div class="prompt-grid"><div class="prompt"><h3>Get to know a project</h3><pre class="cmd wraps">/learn-game</pre></div><div class="prompt"><h3>Plan a game</h3><pre class="cmd wraps">Use the game3d-architect agent: plan a 4v4 arena shooter for the browser.
+Give engine, netcode model, tick rate, bandwidth per player and playable milestones.
+Do not write code yet. List the three biggest risks and the prototype for each.</pre></div><div class="prompt"><h3>Core loop and balance</h3><pre class="cmd wraps">Use the game-designer agent: our wave survival game is boring after five minutes.
+Describe the current loop, propose two changes with the numbers in a data file, and say what a playtest would have to show for each to stay.</pre></div><div class="prompt"><h3>Pick an engine</h3><pre class="cmd wraps">We are three people making a stylized co-op game for PC and Switch. Godot, Unity or
+Unreal? Give the deciding factors and a one-week prototype to settle it.</pre></div></div><h3 class="group">Gameplay and characters</h3><div class="prompt-grid"><div class="prompt"><h3>First-person movement</h3><pre class="cmd wraps">Use the godot-3d-developer agent: add first-person movement to player.tscn with the kit&#x27;s controller. Done when jump height measures 1.2 m and a playtest run walks, sprints and jumps.</pre></div><div class="prompt"><h3>Feet that slide</h3><pre class="cmd wraps">Use the character-motion-animator agent: npc.glb slides when it walks. Measure each clip with motion.py, match playback to ground speed, and show the numbers before and after.</pre></div><div class="prompt"><h3>Shooter animation</h3><pre class="cmd wraps">Use the fps-character-animator agent: design first- and third-person animation for one rifle: locomotion, aim offset, reload, recoil and hit reactions. List missing clips first.</pre></div><div class="prompt"><h3>Enemies and bots</h3><pre class="cmd wraps">Use the game-ai-engineer agent: add bots with easy, normal and hard levels. They use the same input path as players and see only what a player could. Show win rates between levels.</pre></div></div><h3 class="group">Multiplayer and worlds</h3><div class="prompt-grid"><div class="prompt"><h3>Online play</h3><pre class="cmd wraps">Use the netcode-engineer agent: make this a 2-player game with a dedicated server.
+Done when my own player feels instant at 150 ms ping and 3% loss, shown with the lag proxy.</pre></div><div class="prompt"><h3>Level review</h3><pre class="cmd wraps">Use the level-designer agent: here is my blockout as a top-down grid. Check sightlines, time to first contact, chokepoints and spawn safety, and suggest three changes.</pre></div></div><h3 class="group">Assets, engines and look</h3><div class="prompt-grid"><div class="prompt"><h3>Too heavy to load</h3><pre class="cmd wraps">Use the asset-pipeline-optimizer agent: assets/models is 180 MB. Get the web build under 40 MB without visible loss and add a budget check to CI. Keep the source files.</pre></div><div class="prompt"><h3>Blender batch</h3><pre class="cmd wraps">Use the technical-artist agent: check the .blend props in art/, export them as GLB with two LODs and collision into build/models, and list what you could not fix automatically.</pre></div><div class="prompt"><h3>Pink material</h3><pre class="cmd wraps">Use the technical-artist agent: my material is pink in the exported build but fine in the editor. Find the cause before changing anything.</pre></div><div class="prompt"><h3>Browser loading</h3><pre class="cmd wraps">Use the web3d-developer agent: load hero.glb in three.js with meshopt and KTX2 support and cross-fade Walk to Run in 0.2 s.</pre></div><div class="prompt"><h3>Unity or Unreal</h3><pre class="cmd wraps">Use the unity-unreal-developer agent: our GLB characters import into Unreal lying down and 100 times too small. Fix the import settings, not each asset, and say what I must check.</pre></div><div class="prompt"><h3>Your own loader</h3><pre class="cmd wraps">Use the gltf-loader-engineer agent: my C++ loader shows skinned meshes exploded. Check my joint matrices against the reference math and add a test that fails today.</pre></div></div><h3 class="group">Quality and shipping</h3><div class="prompt-grid"><div class="prompt"><h3>Slow or stuttering</h3><pre class="cmd wraps">Use the performance-engineer agent: we drop to 25 fps when a wave spawns. Budget is 16.7 ms on a Steam Deck. Record it, name the limit, change one thing and record again.</pre></div><div class="prompt"><h3>HUD, sound, access</h3><pre class="cmd wraps">Use the ui-audio-designer agent: design a HUD that works with gamepad and touch, with text scaling, subtitles, volume buses and all strings ready for translation.</pre></div><div class="prompt"><h3>Builds and stores</h3><pre class="cmd wraps">Use the release-engineer agent: build Windows, Linux and web from a version tag in CI and prepare the itch.io upload. Ask me before anything is published.</pre></div></div></div></section>
+<section style="padding-top:0"><div class="wrap"><h2>Team plays</h2>
+<p>Claude coordinates the agents and passes results between them. Say what can run in parallel, what waits, and where it must stop.</p>
+<div class="prompt"><h3>Feature from plan to proof</h3><pre class="cmd wraps">Goal: 4-player online co-op in this Godot project.
+Done when: 4 clients join, all see the same enemies and doors, and it stays playable at 150 ms.
+
+1. game3d-architect: authority model and plan with risks.
+2. netcode-engineer: implement it from the kit&#x27;s network scripts.
+3. godot-3d-developer: lobby and menus, only in ui/.
+4. game-playtester: server and 4 clients through the lag proxy.
+
+Stop after step 1 and show me the plan before any code changes.</pre></div><div class="prompt"><h3>New enemy, in parallel</h3><pre class="cmd wraps">Goal: a new enemy from models/raider.glb that walks, attacks and reacts to hits.
+Done when: it reaches the player on the test map, feet do not slide, the budget check passes.
+
+In parallel:
+- asset-pipeline-optimizer: budget check and a web version of the model.
+- character-motion-animator: clip list, measured speeds, blend setup.
+- game-ai-engineer: perception and attack logic, only in ai/.
+Then godot-3d-developer wires them together, and game-playtester reports with screenshots.</pre></div><div class="prompt"><h3>New map</h3><pre class="cmd wraps">Goal: a 5v5 three-lane map.
+Done when: both teams reach the first contact point within 1 s of each other and no spawn is visible to the enemy.
+
+level-designer proposes the layout as a grid and runs the level analysis. Show me the numbers.
+After my OK: godot-3d-developer builds the blockout, game-designer proposes pickup timings,
+game-playtester reports where players can get stuck.</pre></div><div class="prompt"><h3>Fix a performance problem</h3><pre class="cmd wraps">Goal: 60 fps in the worst fight on a mid-range phone.
+1. performance-engineer: record the worst case and name the limit. No changes yet.
+2. Depending on the limit: technical-artist (GPU) or godot-3d-developer (CPU).
+3. performance-engineer: record again and compare with frametime.py --baseline.
+Keep a change only if the 99th percentile improves.</pre></div><div class="prompt"><h3>Release check, in parallel</h3><pre class="cmd wraps">We ship on Friday. Change nothing; in parallel:
+- gltf-qa-reviewer: review all changes since the last tag and run the risk scanner.
+- asset-pipeline-optimizer: budget check on every model.
+- release-engineer: run /release-check for Windows and web, without publishing.
+- ui-audio-designer: check translations, text size and controller navigation.
+- game-playtester: smoke test desktop and phone window sizes.
+Then one go / no-go list, ordered by severity, with evidence for each item.</pre></div><div class="prompt"><h3>After a serious bug</h3><pre class="cmd wraps">Players report that items are duplicated after a disconnect during a trade.
+1. netcode-engineer: reproduce it with a failing test before changing code.
+2. netcode-engineer: fix it so the transfer happens once or not at all.
+3. gltf-qa-reviewer: review the fix and look for the same pattern elsewhere.
+4. Write the incident note with the game-failure-prevention skill.</pre></div><div class="prompt"><h3>Take over an existing game</h3><pre class="cmd wraps">game-repo-analyst: learn this repository and write the profile.
+Then game3d-architect: from that profile, list the five biggest technical risks and what to fix
+first. Change no game code.</pre></div></div></section>
+<section style="padding-top:0"><div class="wrap"><h2>Commands</h2>
+<p>Typed as they are. With the plugin install, add the prefix, for example /gltf-gamedev-kit:profile.</p>
+<div class="prompt-grid"><div class="prompt"><h3>Play it and prove it</h3><pre class="cmd wraps">/playtest jumping and landing</pre></div><div class="prompt"><h3>Review my changes</h3><pre class="cmd wraps">/review-game</pre></div><div class="prompt"><h3>Check the models</h3><pre class="cmd wraps">/check-assets assets/models</pre></div><div class="prompt"><h3>Measure speed</h3><pre class="cmd wraps">/profile the boss arena</pre></div><div class="prompt"><h3>Ready to ship?</h3><pre class="cmd wraps">/release-check web</pre></div></div>
+<div class="tips sheet"><h3>Habits that pay off</h3>
+<ul class="plain-list"><li>Ask for evidence: a log, numbers or screenshots.</li>
+<li>Have agents stop and report before costly or irreversible steps.</li>
+<li>Give each file one writer when agents run in parallel.</li>
+<li>Use one agent for small work. A team costs more and only helps when tasks are independent.</li></ul></div>
 </div></section>
 
 </main>
 <footer><div class="wrap">
-<span>glTF Game Dev Kit 1.7.0, MIT licence, by Pierre Jochem</span>
+<span>glTF Game Dev Kit 1.9.0, MIT licence, by Pierre Jochem</span>
 <span><a href="https://github.com/pierrejochem/gltf-gamedev-kit">Source</a> &nbsp; <a href="https://github.com/pierrejochem/gltf-gamedev-kit/releases">Releases</a> &nbsp; <a href="https://github.com/pierrejochem/gltf-gamedev-kit/blob/main/CHANGELOG.md">Changelog</a> &nbsp; <a href="https://github.com/pierrejochem/gltf-gamedev-kit/issues">Report a problem</a></span>
 </div></footer>
 <script src="assets/site.js"></script>
