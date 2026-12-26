@@ -1,7 +1,7 @@
 <p align="center"><img src="assets/banner.svg" alt="glTF Game Dev Kit" width="100%"></p>
 <p align="center">
 <a href="https://github.com/pierrejochem/gltf-gamedev-kit/actions/workflows/validate.yml"><img src="https://github.com/pierrejochem/gltf-gamedev-kit/actions/workflows/validate.yml/badge.svg" alt="validate"></a>
-<img src="https://img.shields.io/badge/version-1.9.0-7c5cff" alt="version 1.9.0">
+<img src="https://img.shields.io/badge/version-1.10.0-7c5cff" alt="version 1.10.0">
 <img src="https://img.shields.io/badge/license-MIT-ffb547" alt="MIT license">
 <img src="https://img.shields.io/badge/Claude%20Code-plugin-ff5e8a" alt="Claude Code plugin">
 </p>
@@ -68,3 +68,6 @@ the release. Empty notes are filled from the changelog section.
 ## License
 
 [MIT](LICENSE) © 2026 Pierre Jochem. The referenced specifications and tools keep their own licenses.
+
+The viewer's sample models in `assets/preview/samples.js` keep their own licences (CC0 and CC BY 4.0,
+credits in that file); the MIT licence does not cover them.

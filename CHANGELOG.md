@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.10.0
+- Viewer: two sample models (Khronos Fox and CesiumMan, under their own licences), pinch zoom and
+  a closer camera for upright characters.
+- Viewer: jumps with crouch, flight pose and landing; two-bone IK keeps the feet planted; legs of
+  four-legged rigs fold; the body leans into starts, stops and turns; tails follow through.
+- Viewer: humanoids missing only an idle or jump clip get one generated; CesiumMan's numbered
+  joints are recognised.
+
 ## 1.9.0
 - New skills: `game-performance` (`frametime.py`, `perf_probe.gd`), `blender-pipeline` (headless
   check, LOD, collision and export script), `unity-unreal-gltf`, `game-release` (with a Godot

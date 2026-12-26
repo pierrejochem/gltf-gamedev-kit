@@ -2,7 +2,7 @@
 window.createImageBitmap = undefined; // textures via <img blob:>, which the page policy allows
 const THREE = await import('three');
 const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
-const { gaitWeights, cycleRate, approach, mapBones, strideInfo, directionWeights } = await import('./motion.js');
+const { gaitWeights, cycleRate, approach, mapBones, strideInfo, directionWeights, jumpPose, jumpLegs, solveTwoBone, leanFor, spring, quadChains } = await import('./motion.js');
 let meshopt = null;
 try { meshopt = (await import('three/addons/libs/meshopt_decoder.module.js')).MeshoptDecoder; await meshopt.ready; } catch { meshopt = null; }
 
@@ -91,10 +91,10 @@ function mannequin() {
 }
 
 // ---------- model state ----------
-const actor = new THREE.Group(), facing = new THREE.Group(); actor.add(facing); scene.add(actor);
+const actor = new THREE.Group(), body = new THREE.Group(), facing = new THREE.Group(); actor.add(body); body.add(facing); scene.add(actor);
 let model, clips = [], mixer, actions = [], current = null, helper = null, head = null, spineBones = [], rootBones = [], restore = [];
 let height = 1.8, mode = 'play', cam = 'third', yaw = Math.PI, pitch = 0, orbitYaw = 0.6, orbitPitch = 0.15, orbitDist = 1;
-let velY = 0, travelled = 0, sway = 0, swayV = 0;
+let jumpT = null, long = false, legs = [], chains = [], tail = [], lean = [0, 0, 0, 0], wag = [0, 0, 0, 0], lastVel = [0, 0], lastYaw = 0, travelled = 0, sway = 0, swayV = 0;
 const flags = { run: false, inplace: true, flip: false, gun: true, match: true, pause: false, bones: false, wire: false };
 const map = { idle: -1, walk: -1, run: -1, jump: -1, back: -1, left: -1, right: -1 };
 let bones = {}, gait = {}, vel = [0, 0], phase = 0, air = 0, airTime = 0, weights = gaitWeights(0, 1.5, 4.5);
@@ -146,14 +146,31 @@ function show(gltf, label, notes = []) {
   const found = mapBones([...byName.keys()]);
   bones = Object.fromEntries(Object.entries(found).map(([k, v]) => [k, byName.get(v)]));
   const canGenerate = ['hips', 'thighL', 'shinL', 'footL', 'thighR', 'shinR', 'footR'].every(k => bones[k]);
-  if (map.walk < 0 && map.run < 0 && canGenerate) {
-    // a rig without locomotion clips: make some, keeping the clips the file has
-    const made = generateClips(bones), base = clips.length;
-    clips = clips.concat(made); actions.push(...made.map(a => mixer.clipAction(a)));
-    for (const [i, k] of ['idle', 'walk', 'run', 'jump'].entries()) if (map[k] < 0) map[k] = base + i;
-    notes.push('This rig has no walk or run clip, so the preview generated them from its bones. They test the rig, not the final animation.');
+  // a single clip with an unhelpful name is the walk if its feet move like one
+  if (canGenerate && clips.length === 1 && Object.values(map).every(i => i < 0)) {
+    map.walk = 0; measureGaits();
+    if (!gait[0]) map.walk = -1;
+  }
+  if (canGenerate) {
+    // fill the gaps in a humanoid: walk and run only when it has neither, idle and jump when missing
+    const made = generateClips(bones), want = ['idle', 'jump'];
+    if (map.walk < 0 && map.run < 0) want.push('walk', 'run');
+    const added = [];
+    for (const [i, k] of ['idle', 'walk', 'run', 'jump'].entries()) {
+      if (map[k] >= 0 || !want.includes(k)) continue;
+      map[k] = clips.length; clips = clips.concat(made[i]); actions.push(mixer.clipAction(made[i])); added.push(k);
+    }
+    if (added.length) notes.push(`No ${added.join(', ')} clip, so the preview generated ${added.length > 1 ? 'them' : 'it'} from the bones. This tests the rig, not the final animation.`);
   } else if (clips.length && map.idle < 0 && map.walk < 0 && map.run < 0) map.walk = 0;
-  measureGaits(); vel = [0, 0]; phase = 0; air = 0;
+  measureGaits(); vel = [0, 0]; phase = 0; air = 0; jumpT = null; body.position.set(0, 0, 0); body.rotation.set(0, 0, 0); body.scale.set(1, 1, 1);
+  long = size.y < Math.max(size.x, size.z);
+  legs = long && map.jump < 0 ? jumpLegs([...byName.keys()]).map(([n, part]) => [byName.get(n), part]) : [];
+  // legs to plant while crouching, and tail bones to swing
+  const names = [...byName.keys()];
+  const named = long ? quadChains(names) : ['L', 'R'].map(s => [found['thigh' + s], found['shin' + s], found['foot' + s]]).filter(c => c.every(Boolean));
+  chains = named.map(c => c.map(n => byName.get(n)));
+  tail = names.filter(n => /tail/i.test(n)).map(n => byName.get(n));
+  lean = [0, 0, 0, 0]; wag = [0, 0, 0, 0]; lastVel = [0, 0]; lastYaw = 0;
   buildUI();
   $('name').textContent = label;
   const info = [['Triangles', Math.round(tris).toLocaleString()], ['Meshes (draw calls, about)', meshes], ['Materials / textures', `${mats.size} / ${texs.size}`], ['Bones', joints.size], ['Clips', clips.length], ['Size W×H×D', `${size.x.toFixed(2)} × ${size.y.toFixed(2)} × ${size.z.toFixed(2)} m`]];
@@ -161,7 +178,7 @@ function show(gltf, label, notes = []) {
   if (!clips.length) notes.push('No animation clips: it will move without animating.');
   $('info').replaceChildren(...info.map(([k, v]) => { const tr = document.createElement('tr'); for (const t of [k, v]) { const td = document.createElement('td'); td.textContent = t; tr.append(td); } return tr; }));
   say(notes.join(' '));
-  applyFlags(); orbitDist = 1; if (mode === 'inspect') playClip(0);
+  applyFlags(); orbitDist = size.y >= Math.max(size.x, size.z) ? 0.68 : 1; if (mode === 'inspect') playClip(0);
 }
 
 // Procedural clips for any humanoid rig: each joint is turned about the character's side axis,
@@ -262,6 +279,7 @@ function locomotion(speed, dirX, dirZ, dt) {
   const runStride = strideOf(runI, runV * (actions[runI]?.getClip().duration || 0.7));
   let rate = cycleRate(speed, weights, walkStride, runStride);
   if (!flags.match && rate) rate = weights.run > 0.5 ? 1 / actions[runI].getClip().duration : 1 / actions[walkI].getClip().duration;
+  if (jumpT !== null && jumpPose(jumpT)?.airborne) rate = 0; // no running in mid-air
   phase = THREE.MathUtils.euclideanModulo(phase + reverse * rate * dt, 1);
   air += ((actor.position.y > 0 ? 1 : 0) - air) * (1 - Math.exp(-20 * dt));
   const want = new Map(), add = (i, w) => { if (actions[i] && w > 0.001) want.set(i, (want.get(i) || 0) + w); };
@@ -310,7 +328,7 @@ function setMode(m) {
   mode = m; press('mPlay', m === 'play'); press('mInspect', m === 'inspect');
   $('play').hidden = m !== 'play'; $('inspect').hidden = m !== 'inspect'; $('stick').hidden = $('acts').hidden = m !== 'play';
   mixer.stopAllAction(); current = null;
-  if (m === 'inspect') { actor.position.set(0, 0, 0); actor.rotation.y = 0; playClip(Math.max(0, +$('clip').value)); }
+  if (m === 'inspect') { jumpT = null; body.position.set(0, 0, 0); body.rotation.set(0, 0, 0); body.scale.set(1, 1, 1); actor.position.set(0, 0, 0); actor.rotation.y = 0; playClip(Math.max(0, +$('clip').value)); }
 }
 $('mPlay').onclick = () => setMode('play'); $('mInspect').onclick = () => setMode('inspect');
 $('clip').onchange = () => playClip(+$('clip').value);
@@ -323,7 +341,7 @@ const keys = new Set(), stick = { x: 0, y: 0 };
 addEventListener('keydown', e => { if (e.target.closest?.('select,input')) return; keys.add(e.code); if (e.code === 'Space') { e.preventDefault(); jump(); } });
 addEventListener('keyup', e => keys.delete(e.code));
 addEventListener('blur', () => keys.clear());
-function jump() { if (mode === 'play' && actor.position.y === 0) { velY = 4.2; airTime = 0; } }
+function jump() { if (mode === 'play' && jumpT === null) { jumpT = 0; airTime = 0; } }
 $('jump').onclick = jump;
 let stickId = null;
 const moveStick = e => { const r = $('stick').getBoundingClientRect(); let x = (e.clientX - r.left - 56) / 44, y = (e.clientY - r.top - 56) / 44; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } stick.x = x; stick.y = y; $('knob').style.transform = `translate(${x * 34}px,${y * 34}px)`; };
@@ -331,15 +349,24 @@ $('stick').onpointerdown = e => { stickId = e.pointerId; $('stick').setPointerCa
 $('stick').onpointermove = e => { if (e.pointerId === stickId) moveStick(e); };
 $('stick').onpointerup = $('stick').onpointercancel = () => { stickId = null; stick.x = stick.y = 0; $('knob').style.transform = ''; };
 let look = null;
-const cv = renderer.domElement;
-cv.onpointerdown = e => { look = { id: e.pointerId, x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); };
+const cv = renderer.domElement, fingers = new Map();
+let pinch = 0;
+const spread = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+cv.onpointerdown = e => {
+  cv.setPointerCapture(e.pointerId); fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (fingers.size === 2) { pinch = spread(); look = null; } else look = { id: e.pointerId, x: e.clientX, y: e.clientY };
+};
 cv.onpointermove = e => {
+  if (fingers.has(e.pointerId)) fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (fingers.size === 2) { // two fingers on the view: zoom
+    const d = spread(); if (pinch && d) orbitDist = THREE.MathUtils.clamp(orbitDist * pinch / d, 0.45, 4); pinch = d; return;
+  }
   if (!look || e.pointerId !== look.id) return;
   const dx = e.clientX - look.x, dy = e.clientY - look.y; look.x = e.clientX; look.y = e.clientY;
   if (mode === 'play') { yaw -= dx * 0.006; pitch = THREE.MathUtils.clamp(pitch - dy * 0.005, -1.2, 1.2); swayV += dx * 0.0008; }
   else { orbitYaw -= dx * 0.008; orbitPitch = THREE.MathUtils.clamp(orbitPitch + dy * 0.006, -1.3, 1.4); }
 };
-cv.onpointerup = cv.onpointercancel = () => { look = null; };
+cv.onpointerup = cv.onpointercancel = e => { fingers.delete(e.pointerId); pinch = 0; look = null; };
 cv.addEventListener('wheel', e => { e.preventDefault(); orbitDist = THREE.MathUtils.clamp(orbitDist * Math.exp(e.deltaY * 0.001), 0.3, 4); }, { passive: false });
 
 // ---------- loading ----------
@@ -401,6 +428,25 @@ addEventListener('drop', e => { e.preventDefault(); load([...e.dataTransfer.file
 
 // ---------- frame ----------
 const R = new THREE.Quaternion(), P = new THREE.Quaternion(), axis = V();
+// rotate a bone by an angle about a world axis
+function turnBone(b, about, angle) { turnBy(b, R.setFromAxisAngle(about, angle)); }
+function turnBy(b, q) {
+  b.parent.getWorldQuaternion(P);
+  b.quaternion.premultiply(P).premultiply(q).premultiply(P.invert()); b.updateMatrixWorld(true);
+}
+// the body has sunk by `sink`: put each foot back that much higher relative to it, with two-bone IK
+function plantFeet(list, sink, keep) {
+  const at = o => o.getWorldPosition(V()), swing = new THREE.Quaternion();
+  for (const [upper, lower, end] of list) {
+    for (const b of [upper, lower, end]) keep(b);
+    const a = at(upper), target = at(end).add(V(0, sink, 0)), endQ = end.getWorldQuaternion(new THREE.Quaternion());
+    const s = solveTwoBone(a.toArray(), at(lower).toArray(), at(end).toArray(), target.toArray());
+    const knee = V().fromArray(s.knee);
+    turnBy(upper, swing.setFromUnitVectors(at(lower).sub(a).normalize(), knee.clone().sub(a).normalize()));
+    turnBy(lower, swing.setFromUnitVectors(at(end).sub(at(lower)).normalize(), V().fromArray(s.end).sub(at(lower)).normalize()));
+    end.quaternion.copy(end.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(endQ)); end.updateMatrixWorld(true);
+  }
+}
 const clock = new THREE.Timer();
 function step(dt) {
   for (const [o, p, q, s] of restore) { o.position.copy(p); o.quaternion.copy(q); o.scale.copy(s); }
@@ -425,7 +471,27 @@ function step(dt) {
     const goal = aimLocked || moving <= 0.05 ? (aimLocked ? yaw : actor.rotation.y) : Math.atan2(dir.x, dir.z);
     const d = THREE.MathUtils.euclideanModulo(goal - actor.rotation.y + Math.PI, Math.PI * 2) - Math.PI;
     actor.rotation.y += d * (1 - Math.exp(-14 * dt));
-    if (velY || actor.position.y > 0) { velY -= 9.81 * dt; actor.position.y = Math.max(0, actor.position.y + velY * dt); if (actor.position.y === 0) velY = 0; }
+    if (jumpT !== null) jumpT += dt;
+    const hop = jumpT === null ? null : jumpPose(jumpT);
+    if (!hop) jumpT = null;
+    actor.position.y = hop ? hop.lift : 0;
+    // tilt about the middle of the body, and squash when pushing off and landing
+    // acceleration seen by the character, for leaning into starts, stops and turns
+    const h = actor.rotation.y, ax = dt > 0 ? (vel[0] - lastVel[0]) / dt : 0, az = dt > 0 ? (vel[1] - lastVel[1]) / dt : 0;
+    lastVel = [...vel];
+    const goalLean = leanFor(-(ax * Math.cos(h) - az * Math.sin(h)), ax * Math.sin(h) + az * Math.cos(h));
+    [lean[0], lean[1]] = spring(lean[0], lean[1], goalLean.pitch * (long ? 0.4 : 1), 2.2, 1, dt);
+    [lean[2], lean[3]] = spring(lean[2], lean[3], goalLean.roll, 2.2, 1, dt);
+    // tilt about the middle of the body
+    const tilt = -(hop?.pitch || 0) * (long ? 0.35 : 0.08), mid = height * 0.5;
+    body.rotation.set(tilt + lean[0] * 0.5, 0, lean[2] * 0.5);
+    body.position.set(0, mid * (1 - Math.cos(tilt)) - (chains.length ? (hop?.squash || 0) * height * 0.11 : 0), -mid * Math.sin(tilt));
+    body.scale.y = chains.length ? 1 : 1 - (hop?.squash || 0) * 0.14; // no legs to bend: squash instead
+    // the tail lags behind turns and height changes, then overshoots
+    const turn = dt > 0 ? THREE.MathUtils.euclideanModulo(h - lastYaw + Math.PI, Math.PI * 2) - Math.PI : 0;
+    lastYaw = h;
+    [wag[0], wag[1]] = spring(wag[0], wag[1], THREE.MathUtils.clamp(-(dt > 0 ? turn / dt : 0) * 0.18, -0.9, 0.9), 1.6, 0.3, dt);
+    [wag[2], wag[3]] = spring(wag[2], wag[3], (hop?.pitch || 0) * 0.5 + (hop?.squash || 0) * -0.25, 1.8, 0.35, dt);
     if (actor.position.y > 0) airTime += dt;
     // movement direction as the character sees it
     const facingY = actor.rotation.y, vx = speed ? vel[0] / speed : 0, vz = speed ? vel[1] / speed : 1;
@@ -444,6 +510,23 @@ function step(dt) {
     w.x = h.x; w.z = h.z; b.position.copy(b.parent.worldToLocal(actor.localToWorld(w)));
   }
   actor.updateMatrixWorld(true);
+  const hop = mode === 'play' && jumpT !== null ? jumpPose(jumpT) : null;
+  if (mode === 'play' && tail.length) for (const b of tail) {
+    keep(b);
+    turnBone(b, axis.set(0, 1, 0), wag[0] / tail.length);
+    turnBone(b, axis.set(1, 0, 0).applyQuaternion(actor.quaternion), wag[2] / tail.length);
+  }
+  // crouching: the body sinks and the legs bend so the feet stay where they were
+  if (hop?.squash && chains.length) plantFeet(chains, hop.squash * height * 0.11, keep);
+  if (hop && legs.length) {
+    axis.set(1, 0, 0).applyQuaternion(actor.quaternion); // +angle swings a hanging limb backwards
+    const push = Math.max(0, hop.reach), drop = Math.max(0, -hop.reach);
+    const swing = { frontUpper: -0.7 * hop.tuck - 0.3 * drop, frontLower: 1.3 * hop.tuck * (1 - drop), hindUpper: 0.8 * push - 0.6 * drop, hindLower: 0.3 * push + 0.8 * drop };
+    for (const [b, part] of legs) {
+      keep(b);
+      turnBone(b, axis, swing[part]);
+    }
+  }
   // aim offset: spread camera pitch over the spine, about the character's right axis
   if (mode === 'play' && spineBones.length) {
     axis.set(1, 0, 0).applyQuaternion(actor.quaternion);
@@ -473,7 +556,8 @@ function step(dt) {
       const near = cam === 'shoulder';
       camera.position.copy(eye).addScaledVector(aim, -h * (near ? 0.9 : 2.2) * orbitDist).addScaledVector(right, near ? h * 0.3 : 0);
       camera.position.y = Math.max(0.1, camera.position.y + h * (near ? 0.05 : 0.15));
-      camera.lookAt(eye.clone().addScaledVector(aim, h * 4).addScaledVector(right, near ? h * 0.3 : 0));
+      const drop = near ? 0 : h * 4.5 * Math.max(0, 1 - orbitDist);
+      camera.lookAt(eye.clone().addScaledVector(aim, h * 4).addScaledVector(right, near ? h * 0.3 : 0).add(V(0, -drop, 0)));
     }
   }
   const fps = mode === 'play' && cam === 'first';

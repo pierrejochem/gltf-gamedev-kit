@@ -24,7 +24,9 @@ PlayCanvas: engine with hosted editor. model-viewer: drop-in viewer, not a game 
 ## Model preview with movement test
 `assets/preview/` (index.html, preview.js, motion.js; three.js 0.188 from jsDelivr) opens a GLB or
 glTF, plays its clips and moves it with third-person, over-shoulder, first-person, front and top
-cameras. Idle, walk and run blend by speed on a shared phase with feet matched to the ground; a
-humanoid rig without walk or run clips gets generated ones (skill character-motion).
-When asked to preview a model, publish these three files as an artifact, or serve the folder with
-`python3 -m http.server`. Draco and KTX2 files are not supported; meshopt needs WebAssembly.
+cameras; pinch or wheel zooms. Idle, walk and run blend by speed with feet matched to the ground.
+Humanoids get missing clips generated (skill character-motion). Jumps crouch and land with two-bone
+IK, four-legged rigs fold their legs, the body leans into acceleration and tails follow through.
+To preview a model, publish the files as an artifact or serve the folder with
+`python3 -m http.server`. `samples.js` (Fox, CesiumMan, own licences) is optional data: never read
+it. Draco and KTX2 files are not supported; meshopt needs WebAssembly.

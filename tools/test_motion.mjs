@@ -1,6 +1,6 @@
 // Tests the viewer's motion logic. usage: node tools/test_motion.mjs
 import assert from 'node:assert/strict';
-import { gaitWeights, cycleRate, approach, mapBones, strideInfo, directionWeights } from '../skills/web3d-gltf/assets/preview/motion.js';
+import { gaitWeights, cycleRate, approach, mapBones, strideInfo, directionWeights, jumpPose, jumpLegs, solveTwoBone, leanFor, spring, quadChains } from '../skills/web3d-gltf/assets/preview/motion.js';
 const near = (a, b, e = 1e-6) => assert.ok(Math.abs(a - b) < e, `${a} != ${b}`);
 
 assert.deepEqual(gaitWeights(0, 1.5, 4.5), { idle: 1, walk: 0, run: 0 });
@@ -46,4 +46,53 @@ assert.equal(strideInfo(frames(0).map(f => ({ y: 0, z: 0 })), frames(0).map(f =>
 assert.deepEqual(directionWeights(0, 1), { fwd: 1, back: 0, left: 0, right: 0 });
 assert.deepEqual(directionWeights(1, 0), { fwd: 0, back: 0, left: 0, right: 1 });
 near(directionWeights(-1, -1).back, 0.5); near(directionWeights(-1, -1).left, 0.5);
+
+// Khronos CesiumMan numbers its joints instead of naming the parts
+const cesium = mapBones(['Skeleton_torso_joint_1', 'Skeleton_torso_joint_2', 'torso_joint_3', 'Skeleton_neck_joint_2', 'leg_joint_L_1', 'leg_joint_L_2', 'leg_joint_L_3', 'leg_joint_R_1', 'leg_joint_R_2', 'leg_joint_R_3',
+  'Skeleton_arm_joint_L__4_', 'Skeleton_arm_joint_L__3_', 'Skeleton_arm_joint_L__2_', 'Skeleton_arm_joint_R', 'Skeleton_arm_joint_R__2_', 'Skeleton_arm_joint_R__3_']);
+assert.deepEqual([cesium.hips, cesium.thighL, cesium.shinL, cesium.footL, cesium.footR], ['Skeleton_torso_joint_1', 'leg_joint_L_1', 'leg_joint_L_2', 'leg_joint_L_3', 'leg_joint_R_3']);
+assert.deepEqual([cesium.upperArmL, cesium.foreArmL, cesium.upperArmR, cesium.foreArmR], ['Skeleton_arm_joint_L__4_', 'Skeleton_arm_joint_L__3_', 'Skeleton_arm_joint_R', 'Skeleton_arm_joint_R__2_']);
+
+// a jump: crouch, leave the ground, rise nose up, fall nose down, land and settle
+const jump = Array.from({ length: 200 }, (_, i) => jumpPose(i * 0.008)).filter(Boolean);
+assert.ok(jump[0].lift === 0 && jumpPose(0.06).squash > 0.9 && jumpPose(0.06).lift === 0, 'crouches before take-off');
+near(Math.max(...jump.map(p => p.lift)), 4.2 ** 2 / (2 * 9.81), 1e-3);
+assert.ok(jumpPose(0.12 + 0.2).pitch > 0.5 && jumpPose(0.12 + 0.65).pitch < -0.5, 'nose up, then nose down');
+assert.ok(jumpPose(0.12 + 0.856 + 0.1).squash > 0.9, 'absorbs the landing');
+assert.equal(jumpPose(2), null);
+for (const key of ['lift', 'pitch', 'tuck', 'reach', 'squash']) for (let i = 1; i < jump.length; i++) assert.ok(Math.abs(jump[i][key] - jump[i - 1][key]) < 0.25, `${key} snaps at sample ${i}`);
+assert.ok(Math.abs(jump.at(-1).squash) < 0.1 && Math.abs(jump.at(-1).pitch) < 0.1);
+
+// four-legged rigs without a jump clip get their legs posed
+assert.deepEqual(jumpLegs(['b_LeftUpperArm_09', 'b_LeftForeArm_010', 'b_LeftLeg01_015', 'b_LeftLeg02_016', 'b_Tail01_012']),
+  [['b_LeftUpperArm_09', 'frontUpper'], ['b_LeftForeArm_010', 'frontLower'], ['b_LeftLeg01_015', 'hindUpper'], ['b_LeftLeg02_016', 'hindLower']]);
+
+// two-bone IK: the foot reaches the target, the bones keep their length, the knee bends the same way
+const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+const hip = [0, 1, 0], knee = [0, 0.5, 0.05], foot = [0, 0, 0];
+for (const target of [[0, 0.2, 0], [0, 0.3, 0.25], [0.2, 0.15, -0.1]]) {
+  const r = solveTwoBone(hip, knee, foot, target);
+  near(dist(r.end, target), 0, 1e-6); near(dist(hip, r.knee), dist(hip, knee), 1e-6); near(dist(r.knee, r.end), dist(knee, foot), 1e-6);
+  assert.ok(r.knee[2] > (hip[2] + r.end[2]) / 2, 'knee stays in front');
+}
+const far = solveTwoBone(hip, knee, foot, [0, -3, 0]); // out of reach: stretch towards it, never break
+near(dist(hip, far.end), dist(hip, knee) + dist(knee, foot), 1e-3); assert.ok(far.knee.every(Number.isFinite));
+assert.ok(solveTwoBone(hip, [0, 0.5, 0], foot, [0, 0.3, 0]).knee.every(Number.isFinite), 'a perfectly straight leg');
+
+// lean into acceleration like a body balancing: atan(a / g), limited
+near(leanFor(0, 0).pitch, 0); near(leanFor(0, 0).roll, 0);
+assert.ok(leanFor(0, 6).pitch > 0 && leanFor(0, -6).pitch < 0 && leanFor(6, 0).roll > 0);
+assert.ok(Math.abs(leanFor(0, 500).pitch) <= 0.3);
+
+// an underdamped spring overshoots, then settles, and stays stable on a long frame
+let [x, v] = [0, 0], peak = 0;
+for (let i = 0; i < 240; i++) { [x, v] = spring(x, v, 1, 2, 0.35, 1 / 60); peak = Math.max(peak, x); }
+assert.ok(peak > 1.1 && Math.abs(x - 1) < 0.02, `spring ${peak} ${x}`);
+assert.ok(Math.abs(spring(0, 0, 1, 2, 0.35, 5)[0] - 1) < 0.1);
+
+// the four leg chains of a quadruped, hip to paw
+const fox = ['b_LeftUpperArm_09', 'b_LeftForeArm_010', 'b_LeftHand_011', 'b_RightUpperArm_06', 'b_RightForeArm_07', 'b_RightHand_08',
+  'b_LeftLeg01_015', 'b_LeftLeg02_016', 'b_LeftFoot01_017', 'b_LeftFoot02_018', 'b_RightLeg01_019', 'b_RightLeg02_020', 'b_RightFoot01_021'];
+assert.deepEqual(quadChains(fox).map(c => c.join(' ')), ['b_LeftUpperArm_09 b_LeftForeArm_010 b_LeftHand_011', 'b_RightUpperArm_06 b_RightForeArm_07 b_RightHand_08',
+  'b_LeftLeg01_015 b_LeftLeg02_016 b_LeftFoot01_017', 'b_RightLeg01_019 b_RightLeg02_020 b_RightFoot01_021']);
 console.log('motion.js: all checks passed');
