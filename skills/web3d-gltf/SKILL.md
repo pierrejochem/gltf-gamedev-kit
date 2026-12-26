@@ -28,5 +28,5 @@ cameras; pinch or wheel zooms. Idle, walk and run blend by speed with feet match
 Humanoids get missing clips generated (skill character-motion). Jumps crouch and land with two-bone
 IK, four-legged rigs fold their legs, the body leans into acceleration and tails follow through.
 To preview a model, publish the files as an artifact or serve the folder with
-`python3 -m http.server`. `samples.js` (Fox, CesiumMan, own licences) is optional data: never read
+`python3 -m http.server`. `samples.js` (Fox, Mannequin, own licences) is optional data: never read
 it. Draco and KTX2 files are not supported; meshopt needs WebAssembly.

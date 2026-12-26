@@ -109,7 +109,8 @@ function show(gltf, label, notes = []) {
   if (model) { mixer.stopAllAction(); facing.remove(model); dispose(model); }
   if (helper) { scene.remove(helper); helper.dispose(); helper = null; }
   model = gltf.scene; clips = gltf.animations || []; facing.add(model);
-  actor.position.set(0, 0, 0); actor.rotation.set(0, 0, 0); model.updateMatrixWorld(true);
+  actor.position.set(0, 0, 0); actor.rotation.set(0, 0, 0); body.position.set(0, 0, 0); body.rotation.set(0, 0, 0); body.scale.set(1, 1, 1);
+  actor.updateMatrixWorld(true); // parents too, or the new model is centred on where the old one stood
   const box = new THREE.Box3().setFromObject(model, true), size = box.getSize(V()), c = box.getCenter(V());
   if (!(size.y > 0)) { size.set(1, 1, 1); c.set(0, 0.5, 0); box.min.set(0, 0, 0); }
   height = size.y;
@@ -139,6 +140,7 @@ function show(gltf, label, notes = []) {
   map.walk = find([/walk.*(f|fwd|forward)([_\W]|$)/i, /walk/i]);
   map.run = find([/(run|sprint|jog).*(f|fwd|forward)([_\W]|$)/i, /run|sprint|jog/i]);
   map.jump = find([/jump/i]);
+  if (map.jump >= 0 && clips[map.jump].duration < 0.4) map.jump = -1; // a fragment (wind-up, air pose), not a whole jump
   map.back = find([/(walk|run|jog).*(back|bwd|backward)/i, /back(ward)?.*(walk|run)/i]);
   map.left = find([/(walk|run|jog|strafe).*(left|_l\b)/i, /strafe.*l/i]);
   map.right = find([/(walk|run|jog|strafe).*(right|_r\b)/i, /strafe.*r/i]);
@@ -153,8 +155,11 @@ function show(gltf, label, notes = []) {
   }
   if (canGenerate) {
     // fill the gaps in a humanoid: walk and run only when it has neither, idle and jump when missing
-    const made = generateClips(bones), want = ['idle', 'jump'];
-    if (map.walk < 0 && map.run < 0) want.push('walk', 'run');
+    // start from the standing pose of the idle clip: a file's stored pose can be anything
+    if (map.idle >= 0) { mixer.stopAllAction(); actions[map.idle].reset().play(); mixer.update(0); actor.updateMatrixWorld(true); }
+    const made = generateClips(bones), want = ['idle', 'walk', 'jump'];
+    mixer.stopAllAction();
+    if (map.walk < 0 && map.run < 0) want.push('run');
     const added = [];
     for (const [i, k] of ['idle', 'walk', 'run', 'jump'].entries()) {
       if (map[k] >= 0 || !want.includes(k)) continue;
@@ -204,6 +209,16 @@ function generateClips(rig) {
   const hips = rig.hips, hipRest = hips.position.clone();
   const up = V(0, 1, 0).applyQuaternion(hips.parent.getWorldQuaternion(new THREE.Quaternion()).invert());
   up.divideScalar(hips.parent.getWorldScale(V()).y || 1);
+  // every bone the cycle does not swing is held in the same pose, or it would snap back to the stored one
+  // tracks are addressed by name, like the file's own: by uuid the mixer would treat them as a second
+  // property and the two would overwrite each other instead of blending
+  const at = o => o.name || o.uuid;
+  const held = [], swung = new Set(Object.values(rig));
+  model.traverse(o => {
+    if (!o.isBone) return;
+    if (!swung.has(o)) held.push(new THREE.QuaternionKeyframeTrack(at(o) + '.quaternion', [0], o.quaternion.toArray()));
+    if (o !== hips) held.push(new THREE.VectorKeyframeTrack(at(o) + '.position', [0], o.position.toArray()));
+  });
   const make = (name, duration, pose) => {
     const N = 32, times = [], rot = {}, lift = [];
     for (let i = 0; i <= N; i++) {
@@ -218,8 +233,9 @@ function generateClips(rig) {
         (rot[key] ||= []).push(local.x, local.y, local.z, local.w);
       }
     }
-    const tracks = Object.entries(rot).map(([key, v]) => new THREE.QuaternionKeyframeTrack(info[key].bone.uuid + '.quaternion', times, v));
-    tracks.push(new THREE.VectorKeyframeTrack(hips.uuid + '.position', times, lift));
+    const tracks = Object.entries(rot).map(([key, v]) => new THREE.QuaternionKeyframeTrack(at(info[key].bone) + '.quaternion', times, v));
+    tracks.push(new THREE.VectorKeyframeTrack(at(hips) + '.position', times, lift));
+    tracks.push(...held);
     return new THREE.AnimationClip(name, duration, tracks);
   };
   const TAU = Math.PI * 2;

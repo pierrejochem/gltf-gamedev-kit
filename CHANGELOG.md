@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.10.1
+- Viewer: the CesiumMan sample is replaced by GDQuest's Mannequiny (CC BY 4.0).
+- Fix: a model opened after moving around no longer loads away from the character.
+- Fix: Blender-style `.l`/`.r` bone names are recognised; short jump fragments are not used as the
+  jump; a missing walk clip is generated even when the rig has a run.
+- Fix: generated clips now blend with the file's own clips instead of fighting them, and keep its
+  standing pose.
+
 ## 1.10.0
 - Viewer: two sample models (Khronos Fox and CesiumMan, under their own licences), pinch zoom and
   a closer camera for upright characters.

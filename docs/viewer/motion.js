@@ -31,6 +31,7 @@ export function directionWeights(x, z) {
 
 // find the bones of a humanoid by name: Mixamo, Blender/Unreal, Rigify-like, VRM and plain names
 export function mapBones(names) {
+  const all = new Set(names);
   const tidy = names.map(n => {
     let s = n.replace(/^.*:/, '').replace(/^(mixamorig\d*|J_Bip_|J_Adj_|DEF[-_.]?|Bip0?1[ _]?)/i, '');
     let side = '';
@@ -38,6 +39,8 @@ export function mapBones(names) {
     if (m) { side = m[1][0].toUpperCase(); s = s.slice(m[0].length); }
     else if ((m = s.match(/[ _.-](left|right|l|r)$/i) || s.match(/(Left|Right|L|R)$/))) { side = m[1][0].toUpperCase(); s = s.slice(0, -m[0].length); }
     else if (/^C[ _]/.test(s)) s = s.slice(2);
+    // "thighl" next to "thighr": a side letter whose separator was stripped
+    else if (/[a-z][lr]$/.test(n) && all.has(n.slice(0, -1) + (n.endsWith('l') ? 'r' : 'l'))) { side = n.slice(-1).toUpperCase(); s = s.slice(0, -1); }
     return { name: n, side, part: s.toLowerCase().replace(/[^a-z0-9]/g, '') };
   });
   const out = {};

@@ -95,4 +95,9 @@ const fox = ['b_LeftUpperArm_09', 'b_LeftForeArm_010', 'b_LeftHand_011', 'b_Righ
   'b_LeftLeg01_015', 'b_LeftLeg02_016', 'b_LeftFoot01_017', 'b_LeftFoot02_018', 'b_RightLeg01_019', 'b_RightLeg02_020', 'b_RightFoot01_021'];
 assert.deepEqual(quadChains(fox).map(c => c.join(' ')), ['b_LeftUpperArm_09 b_LeftForeArm_010 b_LeftHand_011', 'b_RightUpperArm_06 b_RightForeArm_07 b_RightHand_08',
   'b_LeftLeg01_015 b_LeftLeg02_016 b_LeftFoot01_017', 'b_RightLeg01_019 b_RightLeg02_020 b_RightFoot01_021']);
+
+// three.js drops the dot from Blender's "thigh.l", so the side is a bare trailing letter
+const bare = mapBones(['pelvis', 'spine_01', 'head', 'thighl', 'calfl', 'footl', 'thighr', 'calfr', 'footr', 'upperarml', 'lowerarml', 'upperarmr', 'lowerarmr', 'balll', 'ballr']);
+assert.deepEqual([bare.thighL, bare.shinL, bare.footR, bare.upperArmL, bare.foreArmR], ['thighl', 'calfl', 'footr', 'upperarml', 'lowerarmr']);
+assert.equal(mapBones(['tail', 'heel']).footL, undefined); // no partner, no side
 console.log('motion.js: all checks passed');
