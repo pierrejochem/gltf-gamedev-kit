@@ -2,7 +2,7 @@
 """glbtool: inspect, check, dump, pack and unpack glTF 2.0 / GLB files (stdlib only).
 
   glbtool.py info   model.glb            summary + budget numbers (JSON)
-  glbtool.py check  model.glb            structural checks (not a full validator)
+  glbtool.py check  model.glb            glTF 2.0 rules from the specification
   glbtool.py compat model.glb ENGINE     godot | three | babylon | playcanvas
   glbtool.py dump   model.glb ACCESSOR   decoded accessor values
   glbtool.py pack   model.gltf out.glb   merge buffers and images into one GLB
@@ -11,11 +11,13 @@
 import base64
 import json
 import os
+import re
 import struct
 import sys
 import urllib.parse
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+import gltf_check
 import meshopt_decode
 
 MAGIC, JSON_CHUNK, BIN_CHUNK = 0x46546C67, 0x4E4F534A, 0x004E4942
@@ -43,17 +45,25 @@ def parse_glb(data):
             raise ValueError("bad chunk length at offset %d" % off)
         chunks.append((kind, data[off + 8:off + 8 + size]))
         off += 8 + size
-    if not chunks or chunks[0][0] != JSON_CHUNK:
+    kinds = [kind for kind, _ in chunks]
+    if not chunks or kinds[0] != JSON_CHUNK:
         raise ValueError("first chunk must be JSON")
+    if kinds.count(JSON_CHUNK) > 1:
+        raise ValueError("a GLB holds exactly one JSON chunk")
+    if kinds.count(BIN_CHUNK) > 1 or (BIN_CHUNK in kinds and kinds[1] != BIN_CHUNK):
+        raise ValueError("a GLB holds at most one BIN chunk, and it must be the second chunk")
     binary = chunks[1][1] if len(chunks) > 1 and chunks[1][0] == BIN_CHUNK else None
     return json.loads(chunks[0][1].decode("utf-8")), binary
 
 
 def read_uri(uri, base):
     """Data URI or a relative file inside `base`. Anything else is refused."""
+    # the specification's recommended clean-up, done before the folder check below
+    uri = re.sub(r"[\t\n\r]", "", uri.strip("".join(map(chr, range(33)))))
     if uri.startswith("data:"):
         head, payload = uri.split(",", 1)
         return base64.b64decode(payload) if head.endswith(";base64") else urllib.parse.unquote_to_bytes(payload)
+    uri = uri.replace("\\", "/")
     if "://" in uri:
         raise ValueError("remote URI refused: " + uri)
     root = os.path.realpath(base)
@@ -70,8 +80,13 @@ class Model:
             data = f.read()
         self.base = os.path.dirname(os.path.abspath(path))
         self.glb = data[:4] == b"glTF"
-        self.json, self.bin = parse_glb(data) if self.glb else (json.loads(data.decode("utf-8")), None)
+        self.json, self.bin = parse_glb(data) if self.glb else (json.loads(data.decode("utf-8-sig")), None)
+        raw = data[20:20 + struct.unpack_from("<I", data, 12)[0]] if self.glb else data
+        self.text = raw.decode("utf-8-sig")
         self._buffers, self._views = {}, {}
+
+    def read_uri(self, uri):
+        return read_uri(uri, self.base)
 
     def buffer(self, i):
         if i not in self._buffers:
@@ -205,58 +220,14 @@ def info(m):
     }
 
 
+def check_full(m):
+    """(errors, warnings) for the MUST and SHOULD rules of glTF 2.0."""
+    return gltf_check.check(m)
+
+
 def check(m):
-    """Returns a list of problems. Use the Khronos glTF-Validator for conformance."""
-    j, errors = m.json, []
-    if not str(j.get("asset", {}).get("version", "")).startswith("2."):
-        errors.append("asset.version must be 2.x")
-    for name in j.get("extensionsRequired", []):
-        if name not in j.get("extensionsUsed", []):
-            errors.append("%s required but not in extensionsUsed" % name)
-    parents = {}
-    for i, n in enumerate(j.get("nodes", [])):
-        if "matrix" in n and any(k in n for k in ("translation", "rotation", "scale")):
-            errors.append("node %d has both matrix and TRS" % i)
-        for c in n.get("children", []):
-            if c in parents:
-                errors.append("node %d has two parents" % c)
-            parents[c] = i
-    for start in parents:
-        seen, k = set(), start
-        while k in parents and k not in seen:
-            seen.add(k)
-            k = parents[k]
-        if k in seen:
-            errors.append("node cycle at %d" % start)
-            break
-    draco = "KHR_draco_mesh_compression" in j.get("extensionsUsed", [])
-    for i, a in enumerate(j.get("accessors", [])):
-        if draco and "bufferView" not in a:
-            continue
-        try:
-            values = m.accessor(i, normalize=False)
-        except (ValueError, KeyError, IndexError, struct.error) as e:
-            errors.append("accessor %d: %s" % (i, e))
-            continue
-        if a["componentType"] == 5126 and any(c != c or abs(c) == float("inf") for v in values for c in v):
-            errors.append("accessor %d contains NaN or Inf" % i)
-    for mi, mesh in enumerate(j.get("meshes", [])):
-        for pi, p in enumerate(mesh["primitives"]):
-            where = "mesh %d primitive %d" % (mi, pi)
-            attrs = p.get("attributes", {})
-            counts = {j["accessors"][a]["count"] for a in attrs.values()}
-            if len(counts) > 1:
-                errors.append(where + ": attribute counts differ")
-            pos = attrs.get("POSITION")
-            if pos is not None and not {"min", "max"} <= set(j["accessors"][pos]):
-                errors.append(where + ": POSITION needs min/max")
-            if "indices" in p and counts and not (draco and "bufferView" not in j["accessors"][p["indices"]]):
-                try:
-                    if max(v[0] for v in m.accessor(p["indices"])) >= min(counts):
-                        errors.append(where + ": index out of range")
-                except (ValueError, KeyError, struct.error):
-                    pass
-    return errors
+    """Errors only. The Khronos glTF-Validator remains the conformance reference."""
+    return check_full(m)[0]
 
 
 def pack(m, out):
@@ -356,8 +327,8 @@ def main(argv):
     if cmd == "info":
         print(json.dumps(info(model), indent=2))
     elif cmd == "check":
-        errors = check(model)
-        print("\n".join(errors) or "OK")
+        errors, warnings = check_full(model)
+        print("\n".join(errors + ["warning: " + w for w in warnings]) or "OK")
         return 1 if errors else 0
     elif cmd == "compat":
         report = compat(model, argv[2])

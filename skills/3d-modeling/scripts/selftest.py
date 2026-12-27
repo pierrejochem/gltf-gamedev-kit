@@ -6,10 +6,13 @@ try:
 except ImportError:
     print("make_character: skipped (no bpy)"); sys.exit(0)
 import make_character as mc
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'gltf-format', 'scripts'))
+import glbtool
 
 with tempfile.TemporaryDirectory() as tmp:
     out = os.path.join(tmp, "hero.glb")
     report = mc.build({"height": 1.6}, out, triangles=8000, texture=256, voxel=0.008, samples=4)
+    assert glbtool.check_full(glbtool.Model(out)) == ([], [])      # glTF 2.0 rules, no warnings either
     data = open(out, "rb").read()
     doc = json.loads(data[20:20 + struct.unpack("<I", data[12:16])[0]])
     bones = {doc["nodes"][j]["name"] for s in doc["skins"] for j in s["joints"]}

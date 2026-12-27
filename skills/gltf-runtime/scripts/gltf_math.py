@@ -61,6 +61,42 @@ def normal_matrix_apply(m, n):
     sign = -1.0 if det3(m) < 0 else 1.0
     return normalize([sign * (c0[r]*n[0] + c1[r]*n[1] + c2[r]*n[2]) for r in range(3)])
 
+def decompose(m):
+    """Matrix -> (translation, rotation, scale). Valid for matrices without shear (node matrices)."""
+    cols = [m[0:3], m[4:7], m[8:11]]
+    s = [math.sqrt(dot(c, c)) for c in cols]
+    if det3(m) < 0:
+        s[0] = -s[0]                                   # one mirrored axis carries the sign
+    (a, b, c), (d, e, f), (g_, h, i) = [[x / n for x in col] for col, n in zip(cols, s)]  # columns
+    trace = a + e + i
+    if trace > 0:                                      # pick the largest term, for stability
+        r = math.sqrt(1 + trace) * 2
+        q = [(f - h) / r, (g_ - c) / r, (b - d) / r, r / 4]
+    elif a > e and a > i:
+        r = math.sqrt(1 + a - e - i) * 2
+        q = [r / 4, (d + b) / r, (g_ + c) / r, (f - h) / r]
+    elif e > i:
+        r = math.sqrt(1 + e - a - i) * 2
+        q = [(d + b) / r, r / 4, (h + f) / r, (g_ - c) / r]
+    else:
+        r = math.sqrt(1 + i - a - e) * 2
+        q = [(g_ + c) / r, (h + f) / r, r / 4, (b - d) / r]
+    return list(m[12:15]), normalize(q), s
+
+def front_face_ccw(world):
+    """False for mirrored instances (negative determinant): front faces are then clockwise."""
+    return det3(world) >= 0
+
+def view_matrix(world):
+    """View matrix of a camera node: rotation and translation only, scale ignored.
+    None when the spec leaves it undefined (zero or mirrored scale)."""
+    cols = [world[0:3], world[4:7], world[8:11]]
+    if any(dot(c, c) == 0 for c in cols) or det3(world) < 0:
+        return None
+    x, y, z = [normalize(c) for c in cols]
+    t = world[12:15]
+    return [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, t), -dot(y, t), -dot(z, t), 1]
+
 # ---- animation ----------------------------------------------------------------
 def slerp(a, b, t):
     d = dot(a, b)

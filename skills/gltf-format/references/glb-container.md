@@ -13,7 +13,8 @@ offset size field
 +4     m    binary, padded with zeros
 ```
 - All uint32 little-endian. Max file 2^32-1 bytes by the length field. Skip unknown chunk types after these.
-- `buffers[0]` without `uri` is the BIN chunk. `byteLength` may be up to 3 bytes smaller than the chunk.
+- `buffers[0]` without `uri` is the BIN chunk. The chunk may be longer than
+  `byteLength` (padding), never shorter. A GLB may still reference external buffers and images.
 - Media types: `model/gltf-binary` (.glb), `model/gltf+json` (.gltf).
 
 ## Read (pseudocode)
@@ -36,7 +37,15 @@ When merging buffers, shift every `bufferView.byteOffset` (and the meshopt exten
 Images inside a GLB use `{bufferView, mimeType}`.
 
 ## URIs (.gltf)
-Data URIs (`data:application/octet-stream;base64,...`) or relative paths, percent-encoded.
+Only data URIs and relative paths are in scope (relative IRIs, so non-ASCII is allowed; percent-encode
+for portability). Buffer data URIs: `application/octet-stream` or `application/gltf-buffer`; image data
+URIs carry the image's real media type.
+Recommended on load: trim leading/trailing spaces and control characters, drop tab/LF/CR, turn `\` into
+`/`, then resolve inside the asset folder only.
+
+## JSON
+UTF-8 without BOM. Duplicate names: the last one wins (avoid them). Unknown properties do not make a
+file invalid. Padding may be any JSON whitespace; writers normally use spaces.
 
 ## Coming: GLB version 3 (glTF 2.1)
 Announced June 2026: 64-bit length fields plus a reserved encoding field. Importers will need to

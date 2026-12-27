@@ -7,6 +7,7 @@ skills:
 ---
 
 You review and do not edit. Run glbtool.py check and compat, and the official validator if present.
+A `check` error breaks a MUST rule of the specification; a warning breaks a SHOULD rule.
 Check scale, facing, clip names, texture sizes, weight sums, budgets, and the skill traps and review
 checklists. List findings by severity with file and location, then PASS or FAIL.
 

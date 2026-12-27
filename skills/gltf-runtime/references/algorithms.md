@@ -5,6 +5,8 @@
 | TRS -> matrix | compose | M = T*R*S, column-major |
 | World matrices | world_matrices | iterative DFS, world = parent * local |
 | Normal matrix | normal_matrix_apply | cofactors, sign of determinant |
+| Matrix -> TRS | decompose | mirrored axis on x |
+| Camera view, winding | view_matrix, front_face_ccw | scale ignored; det < 0 flips front |
 | Quaternion interpolation | slerp | short path, nlerp when nearly equal |
 | Keyframe search | find_key | binary search; cache last k for forward play |
 | Animation sampling | sample | STEP, LINEAR, CUBICSPLINE, weight arrays |
@@ -34,6 +36,7 @@ Cubic Hermite, u in [0,1], td = segment duration:
 v = (2u3-3u2+1)v0 + (u3-2u2+u) td b0 + (-2u3+3u2) v1 + (u3-u2) td a1
 ```
 Rotations: normalize the result.
+Slerp: d = dot; if d < 0 negate the second key; if 1-d <= 1e-6 lerp and normalize.
 
 Specular BRDF (alpha = roughness^2):
 ```
@@ -43,6 +46,9 @@ F = F0 + (1-F0)(1-V.H)^5
 dielectric = mix(base/pi, D*V, F with F0=0.04);  metal = D*V*F with F0=base
 result = mix(dielectric, metal, metallic)
 ```
+alpha = 0 (mirror) is singular: clamp it. Appendix B is informative: any energy-sensible mix conforms.
+Its simple diffuse/specular mix gains energy at grazing angles (Kulla-Conty fixes it).
+
 Image-based light (split sum): diffuse = irradiance(N) * diffuseColour;
 specular = prefiltered(reflect(-V,N), roughness) * (F0*lut.x + lut.y), lut indexed by (NV, roughness).
 Final output: exposure -> tone map -> linear_to_srgb.

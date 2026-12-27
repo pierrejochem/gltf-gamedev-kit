@@ -42,6 +42,20 @@ corners = [g.transform_point(m, [x, y, z]) for x in (0, 1) for y in (0, 1) for z
 assert close(lo, g.aabb(corners)[0]) and close(hi, g.aabb(corners)[1])
 tri = g.approx_tangents([[0, 0, 0], [1, 0, 0], [0, 1, 0]], [[0, 0, 1]]*3, [[0, 1], [1, 1], [0, 0]], [(0, 1, 2)])
 assert close(tri[0], [1, 0, 0, 1])
+# node transforms back to TRS, camera view matrix, mirrored winding
+for t, q, sc in (([1, 2, 3], [0, s, 0, s], [2, 3, 4]), ([0, 0, 0], [s, 0, 0, s], [-1, 2, 2]),
+                 ([5, 0, -1], [0, 0, 1, 0], [1, 1, 1]), ([0, 1, 0], [0.5, 0.5, 0.5, 0.5], [0.5, 0.5, 0.5])):
+    M = g.compose(t, q, sc)
+    assert close(g.compose(*g.decompose(M)), M), (t, q, sc)
+world = g.compose([1, 2, 3], [0, s, 0, s], [5, 5, 5])            # camera node scaled by 5
+view = g.view_matrix(world)
+assert close(g.transform_point(view, [1, 2, 3]), [0, 0, 0])      # the camera sits at the view origin
+assert close(g.transform_point(view, [0, 2, 3]), [0, 0, -1])     # scale ignored; -X world is ahead of it
+assert g.view_matrix(g.compose(s=[-1, 1, 1])) is None            # mirrored: undefined by the spec
+assert g.view_matrix(g.compose(s=[0, 1, 1])) is None
+assert g.front_face_ccw(g.IDENTITY) and not g.front_face_ccw(g.compose(s=[-1, 1, 1]))
+cases["decompose"] = {"in": [cases["compose"]["out"]], "out": g.decompose(cases["compose"]["out"])}
+cases["view_matrix"] = {"in": [world], "out": view}
 if len(sys.argv) > 1:
     with open(sys.argv[1], "w") as f:
         json.dump(cases, f, indent=1)

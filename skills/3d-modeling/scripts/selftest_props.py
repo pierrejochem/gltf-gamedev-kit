@@ -6,6 +6,8 @@ try:
 except ImportError:
     print("make_prop: skipped (no bpy)"); sys.exit(0)
 import make_character as mc, make_prop as mp, render_model as rm
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'gltf-format', 'scripts'))
+import glbtool
 
 def glb(path):
     data = open(path, "rb").read(); n = struct.unpack("<I", data[12:16])[0]
@@ -25,6 +27,7 @@ with tempfile.TemporaryDirectory() as tmp:
         out = os.path.join(tmp, kind + ".glb")
         report = mp.build(kind, out, texture=256, samples=4)
         doc, _ = glb(out)
+        assert glbtool.check_full(glbtool.Model(out)) == ([], []), glbtool.check_full(glbtool.Model(out))
         assert len(doc["meshes"]) == 1 and len(doc["materials"]) == 1, kind
         assert 100 <= report["triangles"] <= 6000 and report["high_triangles"] > 3 * report["triangles"], report
         assert abs(report["height"] - size) < 0.12 * size and abs(report["lowest"]) < 0.01, report

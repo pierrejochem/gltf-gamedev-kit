@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.12.0
+Based on a full read of the glTF 2.0 specification and its JSON schemas.
+- `glbtool.py check` now tests the specification's MUST rules (new `gltf_check.py`) and warns on the main
+  SHOULD rules; before, it caught only common faults.
+- Fix: a GLB with a second JSON or BIN chunk, or a misplaced BIN chunk, is rejected.
+- Fix: URIs are cleaned as the specification recommends before the folder check.
+- `gltf_math.py`: `decompose`, `view_matrix`, `front_face_ccw`, with new test vectors.
+- References: document, accessor, morph, skin, material, camera, animation and URI rules filled in.
+  Corrected: a GLB chunk may be longer than its buffer's `byteLength` by any padding, never shorter.
+
 ## 1.11.0
 - New agent `3d-model-artist`.
 - New skill `3d-modeling`: `make_character.py` builds a rigged humanoid GLB (high-poly, baked maps,

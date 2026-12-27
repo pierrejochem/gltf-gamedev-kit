@@ -2,7 +2,7 @@
 
 ## Loader
 ```
-1 read container (GLB or JSON)           2 check asset.version and extensionsRequired
+1 read container (GLB or JSON)           2 check asset.minVersion / version and extensionsRequired
 3 fetch buffers, validate every range    4 decompress (meshopt / Draco) per view or primitive
 5 decode images off the main thread      6 build GPU buffers (keep interleaving, upload views directly)
 7 materials -> pipeline keys (features: maps, alphaMode, doubleSided, skin, morph, colour)
