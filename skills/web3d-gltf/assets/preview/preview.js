@@ -3,10 +3,12 @@ window.createImageBitmap = undefined; // textures via <img blob:>, which the pag
 const THREE = await import('three');
 const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
 const { gaitWeights, cycleRate, approach, mapBones, strideInfo, directionWeights, jumpPose, jumpLegs, solveTwoBone, leanFor, spring, quadChains } = await import('./motion.js');
+const { createEditor } = await import('./editor.js');
 let meshopt = null;
 try { meshopt = (await import('three/addons/libs/meshopt_decoder.module.js')).MeshoptDecoder; await meshopt.ready; } catch { meshopt = null; }
 
 const $ = id => document.getElementById(id);
+const infoTable = $('info'); // the editor moves it in and out of the properties panel
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const say = t => { $('msg').textContent = t; };
 
@@ -16,14 +18,15 @@ catch (e) { say('This device could not start WebGL, so no 3D preview is possible
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 $('view').prepend(renderer.domElement);
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x232a34);
+scene.background = new THREE.Color(0x3b3b3b);
 const camera = new THREE.PerspectiveCamera(60, 1, 0.05, 500);
 scene.add(camera, new THREE.HemisphereLight(0xdde8ff, 0x40382c, 1.8));
 const sun = new THREE.DirectionalLight(0xffffff, 2); sun.position.set(4, 8, 3); scene.add(sun);
-const grid = new THREE.GridHelper(80, 80, 0x667084, 0x3b4452); scene.add(grid); // 1 m cells
+const grid = new THREE.GridHelper(80, 80, 0x5c5c5c, 0x4a4a4a); scene.add(grid); // 1 m cells
+const pillars = new THREE.Group(); scene.add(pillars);
 for (const [x, z] of [[4, 4], [-5, 2], [3, -6], [-4, -5], [8, -1]]) {
   const b = new THREE.Mesh(new THREE.BoxGeometry(1, 1.8, 1), new THREE.MeshStandardMaterial({ color: 0x56657a }));
-  b.position.set(x, 0.9, z); scene.add(b); // 1.8 m reference pillars
+  b.position.set(x, 0.9, z); pillars.add(b); // 1.8 m reference pillars
 }
 const weapon = new THREE.Group();
 {
@@ -92,10 +95,10 @@ function mannequin() {
 
 // ---------- model state ----------
 const actor = new THREE.Group(), body = new THREE.Group(), facing = new THREE.Group(); actor.add(body); body.add(facing); scene.add(actor);
-let model, clips = [], mixer, actions = [], current = null, helper = null, head = null, spineBones = [], rootBones = [], restore = [];
-let height = 1.8, mode = 'play', cam = 'third', yaw = Math.PI, pitch = 0, orbitYaw = 0.6, orbitPitch = 0.15, orbitDist = 1;
+let model, clips = [], mixer, actions = [], head = null, spineBones = [], rootBones = [], restore = [];
+let height = 1.8, mode = 'play', cam = 'third', yaw = Math.PI, pitch = 0, orbitDist = 1;
 let jumpT = null, long = false, legs = [], chains = [], tail = [], lean = [0, 0, 0, 0], wag = [0, 0, 0, 0], lastVel = [0, 0], lastYaw = 0, travelled = 0, sway = 0, swayV = 0;
-const flags = { run: false, inplace: true, flip: false, gun: true, match: true, pause: false, bones: false, wire: false };
+const flags = { run: false, inplace: true, flip: false, gun: true, match: true };
 const map = { idle: -1, walk: -1, run: -1, jump: -1, back: -1, left: -1, right: -1 };
 let bones = {}, gait = {}, vel = [0, 0], phase = 0, air = 0, airTime = 0, weights = gaitWeights(0, 1.5, 4.5);
 
@@ -105,9 +108,9 @@ function dispose(o) {
     for (const m of [n.material].flat().filter(Boolean)) { for (const v of Object.values(m)) v?.isTexture && v.dispose(); m.dispose(); }
   });
 }
+const editor = await createEditor({ THREE, renderer, scene, say, extras: { grid, set visible(v) { pillars.visible = v; } } });
 function show(gltf, label, notes = []) {
-  if (model) { mixer.stopAllAction(); facing.remove(model); dispose(model); }
-  if (helper) { scene.remove(helper); helper.dispose(); helper = null; }
+  if (model) { editor.unload(); mixer.stopAllAction(); facing.remove(model); dispose(model); }
   model = gltf.scene; clips = gltf.animations || []; facing.add(model);
   actor.position.set(0, 0, 0); actor.rotation.set(0, 0, 0); body.position.set(0, 0, 0); body.rotation.set(0, 0, 0); body.scale.set(1, 1, 1);
   actor.updateMatrixWorld(true); // parents too, or the new model is centred on where the old one stood
@@ -133,8 +136,7 @@ function show(gltf, label, notes = []) {
       if (/(^|[:_.\s])(root|hips?|pelvis)([_.\s]\d+)?$|hips$|pelvis$/i.test(n.name)) rootBones.push(n);
     }
   });
-  mixer = new THREE.AnimationMixer(holder); actions = clips.map(a => mixer.clipAction(a)); current = null;
-  if (joints.size) { helper = new THREE.SkeletonHelper(holder); helper.visible = flags.bones; scene.add(helper); }
+  mixer = new THREE.AnimationMixer(holder); actions = clips.map(a => mixer.clipAction(a));
   const find = res => { for (const re of res) { const i = clips.findIndex(a => re.test(a.name)); if (i >= 0) return i; } return -1; };
   map.idle = find([/idle/i, /stand|survey|breath/i]);
   map.walk = find([/walk.*(f|fwd|forward)([_\W]|$)/i, /walk/i]);
@@ -181,9 +183,10 @@ function show(gltf, label, notes = []) {
   const info = [['Triangles', Math.round(tris).toLocaleString()], ['Meshes (draw calls, about)', meshes], ['Materials / textures', `${mats.size} / ${texs.size}`], ['Bones', joints.size], ['Clips', clips.length], ['Size W×H×D', `${size.x.toFixed(2)} × ${size.y.toFixed(2)} × ${size.z.toFixed(2)} m`]];
   if (fit !== 1) notes.push(`The file is ${size.y.toFixed(2)} m tall, so it is shown scaled to 1.8 m. Fix the export scale (glTF units are metres).`);
   if (!clips.length) notes.push('No animation clips: it will move without animating.');
-  $('info').replaceChildren(...info.map(([k, v]) => { const tr = document.createElement('tr'); for (const t of [k, v]) { const td = document.createElement('td'); td.textContent = t; tr.append(td); } return tr; }));
+  infoTable.replaceChildren(...info.map(([k, v]) => { const tr = document.createElement('tr'); for (const t of [k, v]) { const td = document.createElement('td'); td.textContent = t; tr.append(td); } return tr; }));
   say(notes.join(' '));
-  applyFlags(); orbitDist = size.y >= Math.max(size.x, size.z) ? 0.68 : 1; if (mode === 'inspect') playClip(0);
+  applyFlags(); orbitDist = size.y >= Math.max(size.x, size.z) ? 0.68 : 1;
+  editor.load({ root: holder.children[0], clips, actions, mixer, height }, Math.max(0, map.idle));
 }
 
 // Procedural clips for any humanoid rig: each joint is turned about the character's side axis,
@@ -316,12 +319,9 @@ function locomotion(speed, dirX, dirZ, dt) {
   });
 }
 
-function playClip(i) { mixer.stopAllAction(); current = actions[i] || null; current?.reset().setLoop(THREE.LoopRepeat).setEffectiveWeight(1).setEffectiveTimeScale(1).play(); $('clip').value = current ? i : -1; if (!current) { $('scrub').value = 0; $('ot').textContent = ''; } }
-
 // ---------- UI ----------
 const press = (id, on) => $(id).setAttribute('aria-pressed', String(on));
 function buildUI() {
-  $('clip').replaceChildren(...(clips.length ? clips.map((a, i) => new Option(`${a.name || 'clip ' + i} (${a.duration.toFixed(2)} s)`, i)) : [new Option('No clips', -1)]));
   $('map').replaceChildren(...Object.keys(map).map(k => {
     const l = document.createElement('label'), s = document.createElement('select');
     s.append(new Option('none', -1), ...clips.map((a, i) => new Option(a.name || 'clip ' + i, i))); s.value = map[k];
@@ -336,25 +336,21 @@ for (const [id, label] of [['third', 'Third person'], ['shoulder', 'Over shoulde
 }
 function applyFlags() {
   facing.rotation.y = flags.flip ? Math.PI : 0;
-  if (helper) helper.visible = flags.bones;
-  model.traverse(n => { if (n.isMesh) for (const m of [n.material].flat()) m.wireframe = flags.wire; });
 }
 for (const k of Object.keys(flags)) $(k).onclick = () => { flags[k] = !flags[k]; press(k, flags[k]); applyFlags(); if (k === 'flip') measureGaits(); };
 function setMode(m) {
   mode = m; press('mPlay', m === 'play'); press('mInspect', m === 'inspect');
-  $('play').hidden = m !== 'play'; $('inspect').hidden = m !== 'inspect'; $('stick').hidden = $('acts').hidden = m !== 'play';
-  mixer.stopAllAction(); current = null;
-  if (m === 'inspect') { jumpT = null; body.position.set(0, 0, 0); body.rotation.set(0, 0, 0); body.scale.set(1, 1, 1); actor.position.set(0, 0, 0); actor.rotation.y = 0; playClip(Math.max(0, +$('clip').value)); }
+  document.body.dataset.workspace = m;
+  editor.setActive(false); mixer.stopAllAction(); weapon.visible = false; $('cross').hidden = true;
+  if (m === 'inspect') { jumpT = null; body.position.set(0, 0, 0); body.rotation.set(0, 0, 0); body.scale.set(1, 1, 1); actor.position.set(0, 0, 0); actor.rotation.y = 0; editor.setActive(true); }
 }
 $('mPlay').onclick = () => setMode('play'); $('mInspect').onclick = () => setMode('inspect');
-$('clip').onchange = () => playClip(+$('clip').value);
-$('scrub').oninput = () => { if (!current) return; flags.pause = true; press('pause', true); current.time = +$('scrub').value * current.getClip().duration; };
 const speeds = () => { $('ow').textContent = (+$('vw').value).toFixed(1); $('or').textContent = (+$('vr').value).toFixed(1); $('ospd').textContent = (+$('spd').value).toFixed(2) + '×'; };
 for (const id of ['vw', 'vr', 'spd']) $(id).oninput = speeds; speeds();
 
 // ---------- input ----------
 const keys = new Set(), stick = { x: 0, y: 0 };
-addEventListener('keydown', e => { if (e.target.closest?.('select,input')) return; keys.add(e.code); if (e.code === 'Space') { e.preventDefault(); jump(); } });
+addEventListener('keydown', e => { if (mode !== 'play' || e.target.closest?.('select,input')) return; keys.add(e.code); if (e.code === 'Space') { e.preventDefault(); jump(); } });
 addEventListener('keyup', e => keys.delete(e.code));
 addEventListener('blur', () => keys.clear());
 function jump() { if (mode === 'play' && jumpT === null) { jumpT = 0; airTime = 0; } }
@@ -369,6 +365,7 @@ const cv = renderer.domElement, fingers = new Map();
 let pinch = 0;
 const spread = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
 cv.onpointerdown = e => {
+  if (mode !== 'play') return;
   cv.setPointerCapture(e.pointerId); fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (fingers.size === 2) { pinch = spread(); look = null; } else look = { id: e.pointerId, x: e.clientX, y: e.clientY };
 };
@@ -380,10 +377,9 @@ cv.onpointermove = e => {
   if (!look || e.pointerId !== look.id) return;
   const dx = e.clientX - look.x, dy = e.clientY - look.y; look.x = e.clientX; look.y = e.clientY;
   if (mode === 'play') { yaw -= dx * 0.006; pitch = THREE.MathUtils.clamp(pitch - dy * 0.005, -1.2, 1.2); swayV += dx * 0.0008; }
-  else { orbitYaw -= dx * 0.008; orbitPitch = THREE.MathUtils.clamp(orbitPitch + dy * 0.006, -1.3, 1.4); }
 };
 cv.onpointerup = cv.onpointercancel = e => { fingers.delete(e.pointerId); pinch = 0; look = null; };
-cv.addEventListener('wheel', e => { e.preventDefault(); orbitDist = THREE.MathUtils.clamp(orbitDist * Math.exp(e.deltaY * 0.001), 0.3, 4); }, { passive: false });
+cv.addEventListener('wheel', e => { if (mode !== 'play') return; e.preventDefault(); orbitDist = THREE.MathUtils.clamp(orbitDist * Math.exp(e.deltaY * 0.001), 0.3, 4); }, { passive: false });
 
 // ---------- loading ----------
 function parseGLB(buf) {
@@ -515,7 +511,7 @@ function step(dt) {
     $('motion').textContent = `${speed.toFixed(1)} m/s. Idle ${Math.round(weights.idle * 100)}%, walk ${Math.round(weights.walk * 100)}%, run ${Math.round(weights.run * 100)}%.` +
       (gait[map.walk] ? ` Walk clip made for ${gait[map.walk].speed.toFixed(1)} m/s.` : '');
     mixer.update(dt);
-  } else mixer.update(flags.pause ? 0 : dt * +$('spd').value);
+  } else return editor.step(dt);
 
   if (mode === 'play' && flags.inplace && clips.length) for (const b of rootBones) {
     keep(b);
@@ -557,10 +553,7 @@ function step(dt) {
 
   // camera
   const p = actor.position, h = height;
-  if (mode === 'inspect') {
-    const d = h * 2.2 * orbitDist, t = V(0, h * 0.5, 0);
-    camera.position.set(Math.sin(orbitYaw) * Math.cos(orbitPitch) * d, h * 0.5 + Math.sin(orbitPitch) * d, Math.cos(orbitYaw) * Math.cos(orbitPitch) * d); camera.lookAt(t);
-  } else {
+  {
     const aim = V(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
     const right = V(-Math.cos(yaw), 0, Math.sin(yaw)), eye = V(p.x, p.y + h * 0.9, p.z);
     if (cam === 'first') {
@@ -582,11 +575,11 @@ function step(dt) {
   [sway, swayV] = [ex * (sway + j * dt), ex * (swayV - j * y * dt)];
   const bob = travelled * Math.PI / 0.8;
   weapon.position.set(Math.min(0.16, camera.aspect * 0.14) + sway + Math.sin(bob) * 0.008 * moving, -0.17 - Math.abs(Math.cos(bob)) * 0.012 * moving, -0.5);
-  if (mode === 'inspect' && current) { const d = current.getClip().duration; if (d) { $('scrub').value = current.time % d / d; $('ot').textContent = `${(current.time % d).toFixed(2)} / ${d.toFixed(2)} s`; } }
   camera.near = fps ? Math.max(0.02, h * 0.02) : 0.05; camera.updateProjectionMatrix();
 }
 new ResizeObserver(() => { const r = $('view').getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / Math.max(r.height, 1); }).observe($('view'));
 show(mannequin(), 'Test mannequin', []);
-say('Built-in test mannequin. Tap "Open model" to try your own GLB; it stays on your device.');
-renderer.setAnimationLoop(t => { clock.update(t); step(Math.min(clock.getDelta(), 0.05)); renderer.render(scene, camera); });
-window.preview = { load, step, renderer, scene, camera, actor, keys, setMode, motion: () => ({ speed: Math.hypot(...vel), phase, weights, map: { ...map }, gait, clips: clips.map(a => a.name), bones: Object.keys(bones), running: actions.map((a, i) => a.isScheduled() ? [i, +a.getEffectiveWeight().toFixed(2)] : null).filter(Boolean) }) };
+setMode('inspect');
+say('Test mannequin. "Open" loads your own GLB; it stays on your device.');
+renderer.setAnimationLoop(t => { clock.update(t); step(Math.min(clock.getDelta(), 0.05)); if (mode === 'inspect') editor.render(); else renderer.render(scene, camera); });
+window.preview = { editor, load, step, renderer, scene, camera, actor, keys, setMode, motion: () => ({ speed: Math.hypot(...vel), phase, weights, map: { ...map }, gait, clips: clips.map(a => a.name), bones: Object.keys(bones), running: actions.map((a, i) => a.isScheduled() ? [i, +a.getEffectiveWeight().toFixed(2)] : null).filter(Boolean) }) };

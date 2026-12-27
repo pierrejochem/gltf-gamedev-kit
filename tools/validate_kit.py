@@ -39,8 +39,9 @@ for script in glob.glob('skills/*/scripts/*.py'):
     except SyntaxError as e: errors.append(f'{script}: {e}')
 import shutil
 if shutil.which('node'):
-    r = subprocess.run(['node', 'tools/test_motion.mjs'], capture_output=True, text=True)
-    if r.returncode: errors.append(f'tools/test_motion.mjs: {r.stderr.strip()[-300:]}')
+    for t in ('tools/test_motion.mjs', 'tools/test_editor.mjs'):
+        r = subprocess.run(['node', t], capture_output=True, text=True)
+        if r.returncode: errors.append(f'{t}: {r.stderr.strip()[-300:]}')
     for script in glob.glob('skills/*/scripts/*.mjs'):
         r = subprocess.run(['node', '--check', script], capture_output=True, text=True)
         if r.returncode: errors.append(f'{script}: {r.stderr.strip()[-200:]}')

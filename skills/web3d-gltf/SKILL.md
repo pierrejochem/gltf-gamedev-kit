@@ -22,8 +22,10 @@ PlayCanvas: engine with hosted editor. model-viewer: drop-in viewer, not a game 
 - Handle WebGL/WebGPU context loss; cap devicePixelRatio (2 is a good ceiling).
 
 ## Model preview with movement test
-`assets/preview/` (index.html, preview.js, motion.js; three.js 0.188 from jsDelivr) opens a GLB or
-glTF, plays its clips and moves it with third-person, over-shoulder, first-person, front and top
+`assets/preview/` (index.html, preview.js, motion.js, editor.js, editor-core.js; three.js 0.188 from
+jsDelivr) opens a GLB or glTF in a Blender-style Layout: outliner, properties, Wire/Solid/Material/
+Render shading, face, normal and UV checks, G/R/S with undo, axis views and a keyframe timeline.
+Edits are preview-only; the file is never changed. Play moves the model with third-person, over-shoulder, first-person, front and top
 cameras; pinch or wheel zooms. Idle, walk and run blend by speed with feet matched to the ground.
 Humanoids get missing clips generated (skill character-motion). Jumps crouch and land with two-bone
 IK, four-legged rigs fold their legs, the body leans into acceleration and tails follow through.

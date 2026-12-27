@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.13.0
+- Viewer: Blender-style Layout workspace with outliner, properties tabs, Wire/Solid/Material/Render
+  shading, face, normal and UV checks, overlays, selection outline and navigation gizmo.
+- Viewer: click to select; move, rotate and scale with G/R/S, axis lock, typed values and undo. Edits are
+  preview-only and never change the file.
+- Viewer: keyframe timeline with frame stepping, reverse play, frame range and fps.
+- Play mode is now its own tab; phones stack the panels under the view.
+
 ## 1.12.0
 Based on a full read of the glTF 2.0 specification and its JSON schemas.
 - `glbtool.py check` now tests the specification's MUST rules (new `gltf_check.py`) and warns on the main
