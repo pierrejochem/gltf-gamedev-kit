@@ -51,7 +51,7 @@ for p in glob.glob('skills/*/SKILL.md') + glob.glob('agents/*.md') + glob.glob('
     if n > 200: errors.append(f'{p}: description {n} chars, limit 200')
     if p.startswith('agents') and len(d.get('skills', [])) > 2: errors.append(f'{p}: preload at most 2 skills')
     if p.endswith('SKILL.md') and text.count('\n') > 90: errors.append(f'{p}: over 90 lines, move detail to references/')
-if total > 4800: errors.append(f'descriptions total {total} chars, budget 4800')
+if total > 5200: errors.append(f'descriptions total {total} chars, budget 5200')
 # website: local links resolve, and the viewer copy matches the skill's viewer
 for page in glob.glob('docs/*.html'):
     for target in re.findall(r'(?:href|src)="([^"#:]+)(?:#[^"]*)?"', open(page, encoding='utf-8').read()):

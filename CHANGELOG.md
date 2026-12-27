@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.11.0
+- New agent `3d-model-artist`.
+- New skill `3d-modeling`: `make_character.py` builds a rigged humanoid GLB (high-poly, baked maps,
+  game mesh, finger and eye bones, idle and range-of-motion clips).
+- New skill `pbr-materials`: `make_material.py` writes seamless PBR sets for eight surfaces.
+- `make_prop.py` builds crate, barrel and rock with baked detail; `render_model.py` checks them lit.
+- `scanned_assets.py` fetches CC0 textures, models and HDRIs from Poly Haven; `photo_to_pbr.py` turns a
+  photo into a seamless PBR set. Characters and props accept either as a material.
+- CI runs the self-tests with Blender's Python module.
+
 ## 1.10.1
 - Viewer: the CesiumMan sample is replaced by GDQuest's Mannequiny (CC BY 4.0).
 - Fix: a model opened after moving around no longer loads away from the character.

@@ -29,6 +29,7 @@ decisions and risks per genre).
 | Unity or Unreal import | unity-unreal-gltf | unity-unreal-developer |
 | Slow, stutters | game-performance | performance-engineer |
 | Models too large | gltf-asset-pipeline | asset-pipeline-optimizer |
+| New models, rigs, textures | 3d-modeling, pbr-materials | 3d-model-artist |
 | Blender export, LODs, shaders, look | blender-pipeline, shaders-vfx | technical-artist |
 | HUD, menus, sound, accessibility, languages | game-ui-audio, game-accessibility | ui-audio-designer |
 | Build, ship, store | game-release | release-engineer |
