@@ -4,53 +4,112 @@
 <title>GLB Game Preview</title>
 <meta name="claude:search" content="A 3D model viewer for game developers: open a GLB or glTF file, play its animation clips and try it as a game character with blended walk and run motion. Third person, over-the-shoulder, first person and top cameras with a joystick or WASD. A glTF viewer and character movement tester.">
 <style>
-:root{--bg:#15181d;--panel:#1f242c;--line:#343b46;--text:#e8ebf0;--mute:#98a2b3;--acc:#ffb547;color-scheme:dark}
-*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font:14px/1.4 system-ui,sans-serif}
-button,select{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
-button{cursor:pointer}button[aria-pressed=true]{background:var(--acc);color:#1a1300;border-color:var(--acc)}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+:root{--bg:#1d1d1d;--panel:#303030;--field:#545454;--line:#141414;--text:#e6e6e6;--mute:#a6a6a6;--acc:#4772b3;--sel:#ffa028;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font:12px/1.4 system-ui,sans-serif}
+button,select,input[type=number],input[type=search]{font:inherit;color:var(--text);background:var(--field);border:1px solid var(--line);border-radius:4px;padding:3px 8px;min-height:24px}
+button{cursor:pointer}button:hover{filter:brightness(1.15)}button[aria-pressed=true],[aria-selected=true].tab{background:var(--acc);color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible,summary:focus-visible{outline:2px solid var(--sel);outline-offset:1px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-#app{display:grid;grid-template-rows:auto 1fr auto;height:100%}
-header{display:flex;gap:8px;padding:8px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line)}
-header b{margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:45vw}
-#view{position:relative;min-height:0;touch-action:none;user-select:none;-webkit-user-select:none}
-canvas{display:block;width:100%;height:100%}
-#msg{position:absolute;left:8px;right:8px;top:8px;pointer-events:none;color:var(--acc);text-shadow:0 1px 3px #000}
-#stick{position:absolute;left:16px;bottom:16px;width:112px;height:112px;border-radius:50%;border:1px solid var(--line);background:#0006}
-#knob{position:absolute;left:34px;top:34px;width:44px;height:44px;border-radius:50%;background:var(--acc)}
+#app{display:grid;height:100%;gap:2px;grid-template-columns:minmax(0,1fr) 290px;grid-template-rows:auto auto minmax(0,1fr) auto auto;grid-template-areas:"top top" "vhead side" "view side" "bottom bottom" "status status"}
+#top{grid-area:top;display:flex;gap:6px;padding:4px 6px;align-items:center;background:var(--bg)}
+#top b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;margin-left:auto;color:var(--mute);font-weight:400}
+#top .tab{background:none;border-color:transparent}#top .tab[aria-pressed=true]{background:var(--panel)}
+#vhead{grid-area:vhead;display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:3px 6px;background:var(--panel)}
+.group{display:flex}.group button{border-radius:0;margin-left:-1px}.group button:first-child{border-radius:4px 0 0 4px}.group button:last-child{border-radius:0 4px 4px 0}
+details{position:relative}summary{cursor:pointer;list-style:none;background:var(--field);border:1px solid var(--line);border-radius:4px;padding:3px 8px}
+#overlays{position:absolute;z-index:5;top:28px;left:0;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px;width:170px;display:grid;gap:4px}
+#view{grid-area:view;position:relative;min-height:0;min-width:0;touch-action:none;user-select:none;-webkit-user-select:none}
+#view>canvas:first-child{display:block;width:100%;height:100%}
+#overlay{position:absolute;left:44px;top:8px;white-space:pre;pointer-events:none;text-shadow:0 1px 2px #000}
+#nav{position:absolute;right:6px;top:6px;width:90px;height:90px;touch-action:none;cursor:pointer}
+#tools{position:absolute;left:6px;top:8px;display:flex;flex-direction:column;gap:2px}#tools button{width:32px;height:32px;padding:0;font-size:16px}
+#msg{position:absolute;left:8px;right:8px;bottom:6px;pointer-events:none;color:#ffd08a;text-shadow:0 1px 3px #000}
+#stick{position:absolute;left:16px;bottom:16px;width:112px;height:112px;border-radius:50%;border:1px solid #777;background:#0006}
+#knob{position:absolute;left:34px;top:34px;width:44px;height:44px;border-radius:50%;background:var(--sel)}
 #acts{position:absolute;right:16px;bottom:16px;display:flex;gap:8px}#acts button{width:64px;height:64px;border-radius:50%}
 #cross{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;opacity:.8}
-footer{border-top:1px solid var(--line);padding:8px;max-height:36vh;overflow:auto}
-.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
-label{display:flex;gap:6px;align-items:center;color:var(--mute)}
-input[type=range]{width:130px;accent-color:var(--acc)}
-table{border-collapse:collapse;color:var(--mute)}td{padding:1px 12px 1px 0}td+td{color:var(--text);font-variant-numeric:tabular-nums}
+#side{grid-area:side;display:grid;grid-template-rows:auto minmax(80px,2fr) auto minmax(0,3fr);min-height:0;background:var(--panel)}
+#side>header{display:flex;gap:6px;padding:4px 6px;align-items:center}#search{flex:1;min-width:0;background:var(--bg)}
+#outliner{overflow:auto;background:#282828;padding:2px 0}
+.orow{display:flex;align-items:center;white-space:nowrap}.orow[aria-selected=true]{background:#2f4a6e}
+.orow button{background:none;border:0;padding:1px 4px;min-height:22px}.orow .fold{width:18px;flex:none}.orow .row-name{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis}
+.orow i{font-style:normal;margin-right:6px;color:var(--mute)}.orow i.mesh{color:var(--sel)}.orow i.bone{color:#8fd0c8}
+#ptabs{display:flex;gap:1px;padding:4px 4px 0;background:var(--bg);overflow-x:auto}#ptabs button{border-radius:4px 4px 0 0;border:0;background:#262626}#ptabs button[aria-selected=true]{background:var(--panel);box-shadow:inset 0 2px var(--acc)}
+#props{overflow:auto;padding:6px 8px}#props h3{margin:6px 0 4px;font-size:12px}#props p{color:var(--mute);margin:6px 0}
+fieldset{border:0;padding:0;margin:6px 0;display:grid;gap:1px}legend{padding:0;color:var(--mute)}
+fieldset label{display:grid;grid-template-columns:14px 1fr;gap:6px;align-items:center}fieldset input{width:100%}
+.ax-X{color:#e8556a}.ax-Y{color:#8bc34a}.ax-Z{color:#4c8fe0}
+label{display:flex;gap:6px;align-items:center;color:var(--mute)}.slide{margin:3px 0}.slide input{flex:1;min-width:0}
+input[type=range]{width:120px;accent-color:var(--acc)}
+table{border-collapse:collapse;color:var(--mute)}td{padding:1px 10px 1px 0;vertical-align:top}td+td{color:var(--text);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#bottom{grid-area:bottom;background:var(--panel);min-width:0;max-height:36vh;overflow:auto}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:3px 6px}
+#timeline{display:block;width:100%;height:52px;background:#262626;touch-action:none;cursor:ew-resize}
+#tFrame{font-variant-numeric:tabular-nums;min-width:11ch}.row input[type=number]{width:64px}
+#status{grid-area:status;padding:2px 8px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 [hidden]{display:none!important}
-</style></head><body>
+footer{padding:0 6px 3px;max-height:3em;overflow:auto;font-size:11px}footer>div{margin:0!important;font-size:inherit!important}
+body[data-workspace=play] #vhead,body[data-workspace=play] #side,body[data-workspace=play] #tools,body[data-workspace=play] #nav,body[data-workspace=play] #overlay,body[data-workspace=play] #stats,body[data-workspace=play] #tl{display:none}
+body[data-workspace=play] #app{grid-template-areas:"top top" "view view" "view view" "bottom bottom" "status status"}
+body[data-workspace=play] #msg{top:8px;bottom:auto} /* clear of the joystick */
+body[data-workspace=inspect] #play,body[data-workspace=inspect] #stick,body[data-workspace=inspect] #acts,body[data-workspace=inspect] #cross{display:none}
+body.no-side #side{display:none}body.no-side #app{grid-template-areas:"top top" "vhead vhead" "view view" "bottom bottom" "status status"}
+body.no-tools #tools{display:none}
+@media (max-width:759px){
+ html,body{font-size:13px}
+ #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto minmax(0,30vh);grid-template-areas:"top" "vhead" "view" "bottom" "side"}
+ body[data-workspace=play] #app{grid-template-areas:"top" "view" "view" "bottom" "bottom"}
+ body.no-side #app{grid-template-areas:"top" "vhead" "view" "view" "bottom"}
+ #side{grid-template-rows:auto minmax(48px,2fr) auto minmax(0,3fr)}#status{display:none}
+ #vhead,#tl>.row{flex-wrap:nowrap;overflow-x:auto}#vhead>*,#tl>.row>*{flex:none}#viewmenu{width:74px}
+ #overlays{position:fixed;top:74px;left:8px}footer{max-height:1.6em}
+ button,select{min-height:30px}.orow button{min-height:28px}
+}
+</style></head><body data-workspace="inspect">
 <div id="app">
-<header><b id="name">Test mannequin</b>
-<button id="open">Open model</button><input id="file" type="file" multiple accept=".glb,.gltf,.bin,.png,.jpg,.jpeg" hidden>
-<button id="mPlay" aria-pressed="true">Play</button><button id="mInspect" aria-pressed="false">Inspect</button></header>
-<div id="view"><div id="msg" role="status">Loading 3D engine…</div>
+<header id="top"><button id="open">Open</button><input id="file" type="file" multiple accept=".glb,.gltf,.bin,.png,.jpg,.jpeg" hidden>
+<button class="tab" id="mInspect" aria-pressed="true">Layout</button><button class="tab" id="mPlay" aria-pressed="false">Play</button><b id="name">Test mannequin</b></header>
+<div id="vhead">
+<select id="viewmenu" aria-label="View"><option value="">View</option><option value="frameAll">Frame all (Home)</option><option value="frameSelected">Frame selected (.)</option><option value="ortho">Perspective / Orthographic (5)</option><option value="view:front">Front (1)</option><option value="view:right">Right (3)</option><option value="view:top">Top (7)</option><option value="view:back">Back (Ctrl 1)</option><option value="view:left">Left (Ctrl 3)</option><option value="view:bottom">Bottom (Ctrl 7)</option><option value="undo">Undo (Ctrl Z)</option><option value="redo">Redo (Ctrl Shift Z)</option></select>
+<select id="space" aria-label="Transform orientation"><option value="world">Global</option><option value="local">Local</option></select>
+<details><summary>Overlays</summary><div id="overlays">
+<label><input type="checkbox" data-show="grid" checked>Floor grid</label><label><input type="checkbox" data-show="stats" checked>Statistics</label>
+<label><input type="checkbox" data-show="skeleton">Skeleton</label><label><input type="checkbox" data-show="wire">Wireframe on top</label><label><input type="checkbox" data-show="verts">Vertices of selection</label></div></details>
+<select id="check" aria-label="Mesh check"><option value="none">No check</option><option value="faces">Face orientation</option><option value="normals">Normals</option><option value="uv">UV grid</option></select>
+<span class="group" id="shading" role="group" aria-label="Viewport shading (Z)"><button data-shading="wireframe">Wire</button><button data-shading="solid">Solid</button><button data-shading="material" aria-pressed="true">Material</button><button data-shading="rendered">Render</button></span>
+</div>
+<div id="view">
+<div id="tools" role="toolbar" aria-label="Tools"><button data-tool="select" aria-label="Select (W)" title="Select (W)" aria-pressed="true">⌖</button><button data-tool="translate" aria-label="Move (G)" title="Move (G)">✥</button><button data-tool="rotate" aria-label="Rotate (R)" title="Rotate (R)">⟳</button><button data-tool="scale" aria-label="Scale (S)" title="Scale (S)">⤢</button></div>
+<div id="overlay"></div><canvas id="nav" width="90" height="90" aria-label="Navigation gizmo: click an axis for that view, drag to orbit"></canvas>
+<div id="msg" role="status">Loading 3D engine…</div>
 <div id="cross" hidden></div>
 <div id="stick" aria-label="Movement stick"><div id="knob"></div></div>
 <div id="acts"><button id="run" aria-pressed="false">Run</button><button id="jump">Jump</button></div></div>
-<footer>
+<aside id="side">
+<header><input id="search" type="search" placeholder="Search outliner" aria-label="Search outliner"></header>
+<div id="outliner" role="tree" aria-label="Outliner"></div>
+<div id="ptabs" role="tablist" aria-label="Properties"><button role="tab" class="tab" data-tab="object" aria-selected="true">Object</button><button role="tab" class="tab" data-tab="data">Data</button><button role="tab" class="tab" data-tab="material">Material</button><button role="tab" class="tab" data-tab="animation">Animation</button><button role="tab" class="tab" data-tab="model">Model</button></div>
+<div id="props" role="tabpanel"><table id="info"></table></div>
+</aside>
+<div id="bottom">
+<div id="tl">
+<div class="row"><select id="clip" aria-label="Animation clip"></select>
+<span class="group"><button id="tFirst" aria-label="Jump to start (Shift Left)">⏮</button><button id="tPrevKey" aria-label="Previous keyframe (Down)">◆◀</button><button id="tPrev" aria-label="Previous frame (Left)">‹</button><button id="tBack" aria-label="Play backwards">◀</button><button id="tPlay" aria-label="Play or pause (Space)">▶</button><button id="tNext" aria-label="Next frame (Right)">›</button><button id="tNextKey" aria-label="Next keyframe (Up)">▶◆</button><button id="tLast" aria-label="Jump to end (Shift Right)">⏭</button></span>
+<span id="tFrame"></span><label>Start <input id="tStart" type="number" min="0" value="0"></label><label>End <input id="tEnd" type="number" min="0" value="0"></label>
+<select id="fps" aria-label="Frames per second"><option>24</option><option selected>30</option><option>60</option></select><label>Speed <input id="spd" type="range" min="0" max="2" step="0.05" value="1"></label><output id="ospd">1.00×</output></div>
+<canvas id="timeline" aria-label="Timeline: drag to scrub"></canvas></div>
 <div id="play">
 <div class="row" id="cams"></div>
 <div class="row" id="map"></div>
 <div class="row"><label>Walk m/s <input id="vw" type="range" min="0.5" max="4" step="0.1" value="1.5"></label><output id="ow"></output>
 <label>Run m/s <input id="vr" type="range" min="2" max="9" step="0.1" value="4.5"></label><output id="or"></output></div>
 <div class="row"><button id="inplace" aria-pressed="true">Keep in place (no root motion)</button><button id="flip" aria-pressed="false">Model faces −Z</button><button id="gun" aria-pressed="true">Test weapon</button><button id="match" aria-pressed="true">Match feet to speed</button></div>
-<div id="motion" style="color:var(--mute);font-variant-numeric:tabular-nums"></div>
-<div style="color:var(--mute)">Drag to look. Keyboard: WASD, Shift run, Space jump.</div></div>
-<div id="inspect" hidden>
-<div class="row"><select id="clip" aria-label="Animation clip"></select><button id="pause" aria-pressed="false">Pause</button>
-<label>Speed <input id="spd" type="range" min="0" max="2" step="0.05" value="1"></label><output id="ospd">1.00×</output></div>
-<div class="row"><label>Time <input id="scrub" type="range" min="0" max="1" step="0.001" value="0"></label><output id="ot"></output>
-<button id="bones" aria-pressed="false">Skeleton</button><button id="wire" aria-pressed="false">Wireframe</button></div>
-<table id="info"></table></div>
-</footer></div>
+<div class="row" id="motion" style="color:var(--mute);font-variant-numeric:tabular-nums"></div>
+<div class="row" style="color:var(--mute)">Drag to look. Keyboard: WASD, Shift run, Space jump.</div></div>
+<footer></footer>
+</div>
+<div id="status"><span id="stats"></span> Click select · drag orbit · Shift-drag pan · wheel zoom · G R S transform · 1 3 7 views · Z shading · Space play · N sidebar · T tools</div>
+</div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"}}</script>
 <script>
 addEventListener('error',e=>{if(e.target&&e.target.tagName==='SCRIPT')document.getElementById('msg').textContent='The 3D engine could not load. Check your connection and reload.'},true);
