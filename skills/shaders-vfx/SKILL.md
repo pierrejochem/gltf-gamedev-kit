@@ -38,6 +38,9 @@ description: Use for shaders, materials, particles and post effects: black or pi
 - Few shader variants; warm pipelines up on the loading screen to avoid first-use hitches.
 
 ## Effects
+- Fire starts on its fuel: emitter origin within the fuel's footprint, at or above its middle and at
+  most 10 cm above its top. Light and smoke come from the same place. Check `fire` (skill
+  kit-learning); it does not look at smoke.
 - Readable before spectacular: an effect must not hide the target or a threat.
 - Layer an impact: flash (under 0.1 s), sparks, dust, decal, each with its own lifetime.
 - Pool emitters, cap particle counts, scale with the quality setting.

@@ -57,6 +57,7 @@ SKILL_TEXT = {
     'game-release': 'CI export, stores, signing, launch checklist',
     'game-failure-prevention': 'Lessons from shipped bugs, and a scanner for the patterns behind them',
     'game-accessibility': 'Accessibility checklist and a translation checker',
+    'kit-learning': 'Checks props, doors, fire and motion in a recorded trace, and keeps lessons',
 }
 COMMAND_TEXT = {
     'learn-game': 'Writes a profile of your game repository',
@@ -65,6 +66,8 @@ COMMAND_TEXT = {
     'check-assets': 'Checks GLB files against budgets',
     'profile': 'Measures performance and names the limit',
     'release-check': 'Reports whether the game is ready to ship',
+    'kit-retro': 'Saves faults found in your game as lessons',
+    'kit-improve': 'Proposes kit rules and checks from lessons, for approval',
 }
 KNOWLEDGE = [
     ('glTF and GLB', 'Binary layout, accessors, materials, animation data and extensions. An inspection tool and a meshopt decoder checked against meshoptimizer.'),
@@ -79,6 +82,7 @@ KNOWLEDGE = [
     ('Performance', 'Budgets per platform, profilers per engine, and a tool that judges recorded frame times by 99th percentile and hitches and compares two runs.'),
     ('Blender', 'A headless script that reports asset problems, applies transforms, makes LODs and collision hulls and exports GLB.'),
     ('Failures', 'Public cases such as frame-rate-bound wear, duplication exploits and a patch that deleted a system file, each with a guard and a test.'),
+    ('Reality checks', 'Recorders for Godot and Kotlin write a trace; a checker looks for floating props, drift, faulty door swings, misplaced flames and unnatural motion.'),
     ('Shipping', 'CI export, store uploads, signing, launch checklist, crash reports, accessibility requirements and translation checks.'),
 ]
 TEMPLATES = [
@@ -186,6 +190,8 @@ COMMAND_PROMPTS = [
     ('Play it and prove it', '/playtest jumping and landing'), ('Review my changes', '/review-game'),
     ('Check the models', '/check-assets assets/models'), ('Measure speed', '/profile the boss arena'),
     ('Ready to ship?', '/release-check web'),
+    ('Remember a fault', '/kit-retro the lantern floats above the table'),
+    ('Improve the kit (in its repository)', '/kit-improve ../my-game/.claude/kit-lessons.md MyGame'),
 ]
 
 def frontmatter(path):
@@ -367,12 +373,15 @@ NET_SERVER <span class="ok">PASS</span> flood_inputs_accepted=70 of 300</pre>
 <li><strong>Performance, Blender and translation tools.</strong> Self-tests. The Blender script ran on Blender 5.3, including a skinned, animated model and a mesh with shape keys. The frame recorder ran headless in Godot 4.8 and 4.4, where GPU time reads zero. The export workflow's Godot commands built Windows, Linux and Web from a test project with 4.8; the workflow itself has not run in GitHub Actions.</li>
 <li><strong>Risk scanner.</strong> Self-test, and a run over Godot's 140 demo projects, which led to fewer false alarms. Some findings there are harmless: each one is a place to read, not a proven bug.</li>
 <li><strong>Bevy.</strong> glTF loading compiles against 0.20.1.</li>
+<li><strong>Trace checks and recorders.</strong> The checker passes its self-test; its motion check was tested only on synthetic walk cycles. The Godot recorder ran on test scenes. The Kotlin recorder is a plain class that the game connects itself; its self-test compiles and runs a demo with Kotlin 2.4.</li>
 </ul></div>
 <div><h2>Not tested</h2>
 <ul class="plain-list">
 <li>Skill selection inside a live Claude Code session with the plugin installed.</li>
 <li>Unreal and Unity specifics. Those notes are compiled from their documentation; nothing was run in those engines.</li>
 <li>Real phones, real GPUs and real networks.</li>
+<li>The trace checks and recorders on a real game, or with motion-captured walking and running. Sliding doors are not judged.</li>
+<li>Selection of the kit-learning skill, and the <code>/kit-retro</code> and <code>/kit-improve</code> commands in a live session.</li>
 <li>Skill and agent selection for the six skills and nine agents added in 1.9.0. Store uploads, and the Unity notes and Unreal notes.</li>
 </ul>
 <p style="margin-top:1rem">Budgets, genre values and tuning numbers are starting points, not standards.</p>

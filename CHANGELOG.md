@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.14.0
+- New skill `kit-learning`: `trace_check.py` reads a trace of a running game and checks `floating`,
+  `drift`, `doors`, `fire` and `motion`; each reads PASS, FAIL or NOT TESTED.
+- Trace recorders: `godot_trace.gd` for Godot 4, and `TraceRecorder.kt`, a plain Kotlin class that the
+  game connects to its engine itself.
+- New commands `/kit-retro` (save faults from a game as lessons) and `/kit-improve` (propose rules and
+  checks from lessons; nothing changes without approval).
+- First four rules: floating props, door behaviour, flames on their fuel, natural movement.
+- Limits: the movement check was tested only on synthetic walk cycles; the Godot recorder was tested on
+  test scenes, not on a real game; sliding doors are not judged; `doors` does not test whether the
+  player can pass through; `fire` does not look at smoke. A pass does not show that it looks real.
+
 ## 1.13.0
 - Viewer: Blender-style Layout workspace with outliner, properties tabs, Wire/Solid/Material/Render
   shading, face, normal and UV checks, overlays, selection outline and navigation gizmo.
