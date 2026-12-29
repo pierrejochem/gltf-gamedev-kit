@@ -37,12 +37,15 @@
 <li><strong>Performance, Blender and translation tools.</strong> Self-tests. The Blender script ran on Blender 5.3, including a skinned, animated model and a mesh with shape keys. The frame recorder ran headless in Godot 4.8 and 4.4, where GPU time reads zero. The export workflow's Godot commands built Windows, Linux and Web from a test project with 4.8; the workflow itself has not run in GitHub Actions.</li>
 <li><strong>Risk scanner.</strong> Self-test, and a run over Godot's 140 demo projects, which led to fewer false alarms. Some findings there are harmless: each one is a place to read, not a proven bug.</li>
 <li><strong>Bevy.</strong> glTF loading compiles against 0.20.1.</li>
+<li><strong>Trace checks and recorders.</strong> The checker passes its self-test; its motion check was tested only on synthetic walk cycles. The Godot recorder ran on test scenes. The Kotlin recorder is a plain class that the game connects itself; its self-test compiles and runs a demo with Kotlin 2.4.</li>
 </ul></div>
 <div><h2>Not tested</h2>
 <ul class="plain-list">
 <li>Skill selection inside a live Claude Code session with the plugin installed.</li>
 <li>Unreal and Unity specifics. Those notes are compiled from their documentation; nothing was run in those engines.</li>
 <li>Real phones, real GPUs and real networks.</li>
+<li>The trace checks and recorders on a real game, or with motion-captured walking and running. Sliding doors are not judged.</li>
+<li>Selection of the kit-learning skill, and the <code>/kit-retro</code> and <code>/kit-improve</code> commands in a live session.</li>
 <li>Skill and agent selection for the six skills and nine agents added in 1.9.0. Store uploads, and the Unity notes and Unreal notes.</li>
 </ul>
 <p style="margin-top:1rem">Budgets, genre values and tuning numbers are starting points, not standards.</p>
@@ -62,7 +65,7 @@ python3 tools/test_godot.py --godot /path/to/godot --lag</pre>
 
 </main>
 <footer><div class="wrap">
-<span>glTF Game Dev Kit 1.13.0, MIT licence, by Pierre Jochem</span>
+<span>glTF Game Dev Kit 1.14.0, MIT licence, by Pierre Jochem</span>
 <span><a href="https://github.com/pierrejochem/gltf-gamedev-kit">Source</a> &nbsp; <a href="https://github.com/pierrejochem/gltf-gamedev-kit/releases">Releases</a> &nbsp; <a href="https://github.com/pierrejochem/gltf-gamedev-kit/blob/main/CHANGELOG.md">Changelog</a> &nbsp; <a href="https://github.com/pierrejochem/gltf-gamedev-kit/issues">Report a problem</a></span>
 </div></footer>
 <script src="assets/site.js"></script>
