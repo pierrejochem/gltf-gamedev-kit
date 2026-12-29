@@ -1,5 +1,15 @@
 # Physics and collision
 
+## Props and doors
+Check a recorded trace with `trace_check.py` (skill kit-learning); NOT TESTED is not a pass.
+- Every prop rests on something, hangs from a visible mount it touches, or is marked as flying.
+  Gap below a prop at most 2 cm; nothing moves by itself during 5 s of simulation.
+  Checks `floating` and `drift`.
+- A hinged door turns about its hinge edge, stays within its angle limits and eases in and out. Through
+  its whole swing it overlaps no wall, floor or prop. Check `doors`. Sliding doors are not judged.
+- A door blocks or pushes the player and loose props, never passes through them. `doors` sees only the
+  overlaps the recorder reports and does not test the player: try it in the running game.
+
 ## Simulation
 - Fixed step (`FixedStep`), render interpolated. 60 Hz default; higher for fast or stiff systems.
 - Semi-implicit Euler (`integrate`). Do not use variable dt in gameplay physics.

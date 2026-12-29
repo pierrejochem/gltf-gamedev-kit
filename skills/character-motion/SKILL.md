@@ -22,4 +22,11 @@ Third person, NPCs and any humanoid. Shooter arms, weapons and aiming: fps-chara
 5. Fix in this order: speed match, phase sync, transitions, then IK. IK hides errors, it does not
    remove them.
 
+## Must hold in the running game
+- Use motion-captured clips where available, match movement speed to the ground, plant feet with IK
+  and blend every change: no sliding or sunken feet, joints within limits, no pose jumps, no hanging
+  in the air. Record a trace and run check `motion` (skill kit-learning); NOT TESTED is not a pass.
+- `motion` was tested only on synthetic walk cycles. A pass does not show that it looks natural:
+  also watch a recording of walk, run, turn, stop and jump.
+
 In Godot use the tested `locomotion_tree.gd` (skill godot-gltf).
