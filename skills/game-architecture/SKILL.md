@@ -1,6 +1,6 @@
 ---
 name: game-architecture
-description: Use to design game systems or pick technology: engines, netcode, levels, worlds, physics, AI, bots, camera, saves.
+description: Use for game systems and tech: engines, netcode, levels, buildings, worlds, physics, AI, bots, camera, saves.
 ---
 
 # Game architecture
@@ -13,6 +13,7 @@ description: Use to design game systems or pick technology: engines, netcode, le
 | Multiplayer: replication, prediction, rollback, packets | references/netcode.md |
 | Multiplayer: sessions, matchmaking, servers, anti-cheat, testing | references/multiplayer.md |
 | Level design: process, guidance, combat spaces, multiplayer maps | references/level-design.md |
+| Buildings without floating objects or holes, and the GLB check | references/buildings.md |
 | Enemy and companion AI | references/ai.md |
 | Bots that play like players (fill, practice, automated playtests) | references/bots.md |
 | Engines compared: Godot, Unreal, Unity, Bevy, web | references/engines.md |
@@ -20,7 +21,7 @@ description: Use to design game systems or pick technology: engines, netcode, le
 | Cameras, sticks, mouse, aim assist | references/camera-input.md |
 | Saves, settings, migrations | references/saves.md |
 | Rendering, audio, UI, performance, production | references/systems.md |
-| Tested code | scripts/: game_core.py, game_systems.py, game_online.py, game_bots.py, level_tools.py, simulate.py (`python3 scripts/selftest.py`) |
+| Tested code | scripts/: game_core.py, game_systems.py, game_online.py, game_bots.py, level_tools.py, building_check.py, simulate.py (`python3 scripts/selftest.py`) |
 
 ## Method
 1. Pin down: genre, core loop (30 seconds of play), views, players, platforms, team, timeline,

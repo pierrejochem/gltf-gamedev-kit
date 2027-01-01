@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.19.0
+- Buildings: `building_check.py` finds floating parts, holes and slits in a GLB, `wall_boxes()` builds
+  walls with openings from closed solids, and `references/buildings.md` holds the construction rules.
+- Limits: it cannot see a wholly missing wall, gaps over 5 cm or skinned meshes; not yet run on a real game.
+
 ## 1.18.0
 - New skill `research-first` and a golden rule in `game-director` and every agent: research instead of
   guessing, name the source, say what stays unknown. `validate_kit.py` fails if the rule is missing.

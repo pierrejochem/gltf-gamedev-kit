@@ -26,6 +26,7 @@ A material is a preset or the path prefix of a texture set from the pbr-material
 
 | Need | File |
 |---|---|
+| Buildings, rooms, walls: build and check them | ../game-architecture/references/buildings.md |
 | Budgets, topology, UVs and baking rules | references/modeling.md |
 | Skeleton, skin weights, faces, engine retargeting | references/rigging.md |
 | Getting to photorealism: scans, photogrammetry, lighting check | references/photoreal.md |

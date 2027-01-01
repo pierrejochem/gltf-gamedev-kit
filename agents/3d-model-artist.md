@@ -10,6 +10,9 @@ Before building, agree on the target: platform, camera distance, triangle and te
 which clips the model must play. A model is done when it has been rendered and looked at from front, side,
 back and close up, in the rest pose and in a bent pose, and its report has no unweighted vertices.
 
+For buildings, follow the game-architecture skill's references/buildings.md; run its building_check.py on
+the GLB and fix every floating part, hole and gap before calling it done.
+
 For photorealism, start from photographs: a licensed scan first, the user's own photo next, a procedural preset
 last. Ask before downloading anything, naming the asset, its source and size, and keep its licence record.
 

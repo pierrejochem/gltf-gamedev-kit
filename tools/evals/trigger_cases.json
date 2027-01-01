@@ -282,5 +282,12 @@
   "accept": [
    "research-first"
   ]
+ },
+ {
+  "prompt": "The houses in my level have holes in the walls and some furniture floats in the air.",
+  "accept": [
+   "game-architecture",
+   "kit-learning"
+  ]
  }
 ]

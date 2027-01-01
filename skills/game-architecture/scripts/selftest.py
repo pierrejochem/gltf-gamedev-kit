@@ -305,3 +305,66 @@ assert wins('hard', 'normal') > 0.8 and wins('normal', 'easy') > 0.8 and 0.3 < w
 busy, quiet = matchmaking(60, minutes=20), matchmaking(4, minutes=20)
 assert busy[0] < quiet[0] and busy[2] < quiet[2]                                      # more players: shorter waits, closer matches
 print("online, bots and level checks passed")
+
+# buildings: floating parts, holes and gaps in a GLB
+import os, struct, sys, tempfile
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'gltf-format', 'scripts'))
+import glbtool
+from building_check import box_mesh, check_glb, wall_boxes
+
+def glb(parts):
+    """parts: [(name, (positions, triangles), translation)] -> path of a GLB"""
+    doc = {"asset": {"version": "2.0"}, "scene": 0, "scenes": [{"nodes": []}], "nodes": [], "meshes": [],
+           "accessors": [], "bufferViews": []}
+    blob = bytearray()
+    for name, (pos, tris), at in parts:
+        flat = [i for t in tris for i in t]
+        for data, fmt, ctype, kind, count in ((sum(map(list, pos), []), "f", 5126, "VEC3", len(pos)),
+                                              (flat, "I", 5125, "SCALAR", len(flat))):
+            doc["bufferViews"].append({"buffer": 0, "byteOffset": len(blob), "byteLength": 4 * len(data)})
+            blob += struct.pack("<%d%s" % (len(data), fmt), *data)
+            doc["accessors"].append({"bufferView": len(doc["bufferViews"]) - 1, "componentType": ctype,
+                                     "type": kind, "count": count})
+        n = len(doc["meshes"]); a = len(doc["accessors"])
+        doc["meshes"].append({"primitives": [{"attributes": {"POSITION": a - 2}, "indices": a - 1}]})
+        doc["nodes"].append({"name": name, "mesh": n, "translation": list(at)})
+        doc["scenes"][0]["nodes"].append(n)
+    doc["buffers"] = [{"byteLength": len(blob)}]
+    path = os.path.join(tempfile.mkdtemp(), "b.glb")
+    glbtool.write_glb(path, doc, bytes(blob))
+    return path
+
+def found(parts, **kw):
+    return sorted((f["kind"], f["name"]) for f in check_glb(glb(parts), **kw)["findings"])
+
+def box(name, size, at):
+    return (name, box_mesh((0, 0, 0), size), at)
+
+floor = box("floor", (4, .2, 4), (0, -.2, 0))
+wall = box("wall_a", (4, 3, .2), (0, 0, 0))
+assert found([floor, wall]) == []
+assert found([floor, wall, box("lamp", (.2, .2, .2), (2, 2, 2))]) == [("floating", "lamp")]
+assert found([floor, box("cup", (.1, .1, .1), (1, .03, 1))]) == [("floating", "cup")]      # 3 cm above the floor
+assert found([floor, box("crate", (1, 1, 1), (1, 0, 1)), box("cup", (.1, .1, .1), (1.4, 1, 1.4))]) == []  # stacked
+assert found([floor, box("post", (.1, 1, .1), (1, -.1, 1))]) == []                          # sunk into the floor
+assert found([floor, wall, box("picture", (1, 1, .05), (1, 1, .2))]) == []                  # fixed to the wall
+assert found([box("a", (1, 1, 1), (0, 2, 0)), box("b", (1, 1, 1), (0, 3, 0))]) == [("floating", "a"), ("floating", "b")]
+pos, tris = box_mesh((0, 0, 0), (4, 3, .2))
+assert found([floor, ("wall_a", (pos, tris[2:]), (0, 0, 0))]) == [("hole", "wall_a")]       # a face is missing
+assert found([floor, ("window_glass", (pos, tris[2:]), (0, 0, 0))]) == []                   # open on purpose
+assert found([floor, wall, box("wall_b", (.2, 3, 2), (0, 0, .22))]) == [("gap", "wall_a")]  # 2 cm slit in a corner
+assert found([floor, wall, box("wall_b", (.2, 3, 2), (0, 0, .2))]) == []
+
+# walls with openings are closed by construction
+door, window = (1, 0, 1, 2.1), (3, 1, 1.2, 1)                                              # x, sill, width, height
+segments = wall_boxes(6, 3, .2, [door, window])
+parts = [floor, box("slab", (2, .2, 4), (4, -.2, 0))] + [box("wall_%d" % i, s, at) for i, (at, s) in enumerate(segments)]
+assert found(parts) == []
+area = sum(s[0] * s[1] for _, s in segments)
+assert abs(area - (18 - 1 * 2.1 - 1.2 * 1)) < 1e-9, area
+for bad in ([(5.5, 0, 1, 2)], [(1, 0, 1, 2), (1.5, 0, 1, 2)]):                             # outside, overlapping
+    try:
+        wall_boxes(6, 3, .2, bad); raise AssertionError("accepted %r" % bad)
+    except ValueError:
+        pass
+print("buildings: ok")
