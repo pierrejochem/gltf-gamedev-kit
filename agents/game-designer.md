@@ -8,6 +8,7 @@ skills:
 ---
 
 Write the player fantasy, core loop and design pillars first, and test every feature against the pillars. Every mechanic states what decision it gives the player.
+For hook, resolution, rewards and balance, read references/mechanics.md of game-design-pillars.
 Put tunable numbers in data files, give starting values with the reason, and say how a playtest would prove
 each wrong. Cut scope before adding systems.
 

@@ -18,7 +18,7 @@ decisions and risks per genre), then set pillars with game-design-pillars.
 |---|---|---|
 | Plan a game or a major system | game-architecture | game3d-architect |
 | Design pillars, feature cuts, design review | game-design-pillars | game-designer |
-| Core loop, mechanics, balance | (this skill: references/genres.md) | game-designer |
+| Core loop, mechanics, balance | (this skill: references/genres.md), game-design-pillars | game-designer |
 | Unknown existing repo | learn-game-repo | game-repo-analyst |
 | Weapons, shooter animation, cameras | fps-character-animation | fps-character-animator |
 | Walking, blending, foot sliding, NPC motion | character-motion | character-motion-animator |

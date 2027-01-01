@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.16.0
+- `game-design-pillars`: new reference on the hook, success rules, actions and time, probabilities,
+  rewards, power creep, endgame, open worlds and feedback. Ideas from Andrew Dowell, "A practical guide
+  to Game Design", in the kit's own words; the probability formulas are the kit's addition.
+
 ## 1.15.0
 - New skill `game-design-pillars`: write pillars, filter features against them, review a game on eight
   design principles. Ideas from Carles Homs, "A Short Guide To Game Design", in the kit's own words.

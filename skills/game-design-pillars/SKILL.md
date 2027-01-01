@@ -48,6 +48,9 @@ Answer each with evidence from the game (PASS, FAIL or NOT TESTED).
 
 Each prototype and playtest answers one named question about a pillar or principle.
 
+## 4. Design the mechanics
+Hook, resolution, actions and time, rewards, power and balance, world: references/mechanics.md.
+
 ## Report
 Pillars (confirmed or draft), each reviewed idea with keep, cut or ask and the reason, principle
 results, and what was not playtested.
