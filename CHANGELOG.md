@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.15.0
+- New skill `game-design-pillars`: write pillars, filter features against them, review a game on eight
+  design principles. Ideas from Carles Homs, "A Short Guide To Game Design", in the kit's own words.
+- `game-designer` preloads it; `game-director`, `game-architecture` and `game3d-architect` point to it.
+- Limit: not yet tried on a real game.
+
 ## 1.14.0
 - New skill `kit-learning`: `trace_check.py` reads a trace of a running game and checks `floating`,
   `drift`, `doors`, `fire` and `motion`; each reads PASS, FAIL or NOT TESTED.

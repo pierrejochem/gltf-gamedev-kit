@@ -1,6 +1,6 @@
 ---
 name: gltf-runtime
-description: Use when implementing or debugging a glTF loader or renderer in any language: transforms, animation, skinning, morphing, culling, picking, PBR shading.
+description: Use when writing or debugging a glTF loader or renderer: transforms, animation, skinning, morphs, culling, picking, PBR.
 ---
 
 # Runtime algorithms (language independent)

@@ -1,6 +1,6 @@
 ---
 name: godot-gltf
-description: Use for Godot 4 with GLB: import problems, runtime loading, and gameplay around imported characters: controller, animation, multiplayer, bots, saves.
+description: Use for Godot 4 with GLB: import, runtime loading, character controller, animation, multiplayer, bots, saves.
 ---
 
 # Godot 4 and glTF (checked against 4.8-stable source, December 2026)

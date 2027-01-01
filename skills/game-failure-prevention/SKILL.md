@@ -1,6 +1,6 @@
 ---
 name: game-failure-prevention
-description: Use before a launch, patch or risky change, or after a serious bug, to check against known game failures: exploits, save loss, frame-rate bugs, bad launches.
+description: Use before a launch or risky change, or after a bad bug: exploits, save loss, frame-rate bugs, bad launches.
 ---
 
 # Learn from past failures

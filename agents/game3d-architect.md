@@ -27,4 +27,4 @@ contract. 10. Milestones, each playable. Then hand implementation to the special
 (netcode, level, AI, animation, engine, technical art,
 performance, release, QA). Recommend the simplest design that meets the goals.
 
-Load other kit skills only when the task needs them (Skill tool): game-dev-best-practices, fps-character-animation, gltf-asset-pipeline, shaders-vfx, game-ui-audio, game-performance, blender-pipeline, game-release, learn-game-repo.
+Load other kit skills only when the task needs them (Skill tool): game-dev-best-practices, fps-character-animation, gltf-asset-pipeline, shaders-vfx, game-design-pillars, game-ui-audio, game-performance, blender-pipeline, game-release, learn-game-repo.

@@ -1,6 +1,6 @@
 ---
 name: game-director
-description: Use first for broad or vague game requests - make a game, add a feature, it feels wrong, it is slow, ship it - or when unsure which game skill applies.
+description: Use first for broad or vague game requests (make a game, it feels wrong, it is slow, ship it) or if unsure of the skill.
 ---
 
 # Route, build in playable steps, finish with proof
@@ -11,12 +11,13 @@ Otherwise detect: `project.godot` (Godot), `*.uproject` (Unreal), `ProjectSettin
 (Unity), `package.json` with three / @babylonjs / playcanvas (web), `Cargo.toml` with bevy.
 Keep the project's engine version; never upgrade it as a side effect.
 New game: settle genre, core loop, view and platform first (references/genres.md has the
-decisions and risks per genre).
+decisions and risks per genre), then set pillars with game-design-pillars.
 
 ## 2. Route (load only what the step needs)
 | Request | Skill | Agent |
 |---|---|---|
 | Plan a game or a major system | game-architecture | game3d-architect |
+| Design pillars, feature cuts, design review | game-design-pillars | game-designer |
 | Core loop, mechanics, balance | (this skill: references/genres.md) | game-designer |
 | Unknown existing repo | learn-game-repo | game-repo-analyst |
 | Weapons, shooter animation, cameras | fps-character-animation | fps-character-animator |

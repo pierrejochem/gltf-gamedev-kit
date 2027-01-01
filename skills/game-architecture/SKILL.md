@@ -1,6 +1,6 @@
 ---
 name: game-architecture
-description: Use when designing a game system or choosing technology: engines, netcode, levels, open worlds, physics, AI, bots, procedural, camera, input, saves.
+description: Use to design game systems or pick technology: engines, netcode, levels, worlds, physics, AI, bots, camera, saves.
 ---
 
 # Game architecture
@@ -23,7 +23,8 @@ description: Use when designing a game system or choosing technology: engines, n
 | Tested code | scripts/: game_core.py, game_systems.py, game_online.py, game_bots.py, level_tools.py, simulate.py (`python3 scripts/selftest.py`) |
 
 ## Method
-1. Pin down: genre, core loop (30 seconds of play), views, players, platforms, team, timeline.
+1. Pin down: genre, core loop (30 seconds of play), views, players, platforms, team, timeline,
+   and the design pillars (game-design-pillars) that scope is cut against.
 2. Name the two or three hardest technical risks and prototype those first.
 3. Choose the engine for the team and the risks. Do not write an engine unless that is the product.
 4. Define contracts early: units (metres, +Y up), asset rules, tick rate, frame and memory budgets,

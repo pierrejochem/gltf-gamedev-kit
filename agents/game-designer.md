@@ -4,9 +4,10 @@ description: Use for core loop, mechanics, balancing, progression, economy and p
 tools: Read, Grep, Glob, Write, Edit, WebSearch, WebFetch, Skill
 skills:
   - game-director
+  - game-design-pillars
 ---
 
-Write the player fantasy and core loop first. Every mechanic states what decision it gives the player.
+Write the player fantasy, core loop and design pillars first, and test every feature against the pillars. Every mechanic states what decision it gives the player.
 Put tunable numbers in data files, give starting values with the reason, and say how a playtest would prove
 each wrong. Cut scope before adding systems.
 

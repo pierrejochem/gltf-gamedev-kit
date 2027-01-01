@@ -270,5 +270,11 @@
   "accept": [
    "game-failure-prevention"
   ]
+ },
+ {
+  "prompt": "We keep adding features to our game and argue about every one. Help us decide what stays.",
+  "accept": [
+   "game-design-pillars"
+  ]
  }
 ]
