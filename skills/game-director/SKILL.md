@@ -5,6 +5,8 @@ description: Use first for broad or vague game requests (make a game, it feels w
 
 # Route, build in playable steps, finish with proof
 
+**Golden rule: research instead of guessing.** Unsure of a fact, API or version? Use research-first; if nothing settles it, say unknown.
+
 ## 1. Know the project
 Read `.claude/game-profile.md` if present; in an existing repo without one, run `/learn-game` first.
 Otherwise detect: `project.godot` (Godot), `*.uproject` (Unreal), `ProjectSettings/ProjectVersion.txt`
@@ -19,6 +21,7 @@ decisions and risks per genre), then set pillars with game-design-pillars.
 | Plan a game or a major system | game-architecture | game3d-architect |
 | Design pillars, feature cuts, design review | game-design-pillars | game-designer |
 | Core loop, mechanics, balance | (this skill: references/genres.md), game-design-pillars | game-designer |
+| Missing or unsure knowledge | research-first | (any) |
 | Unknown existing repo | learn-game-repo | game-repo-analyst |
 | Weapons, shooter animation, cameras | fps-character-animation | fps-character-animator |
 | Walking, blending, foot sliding, NPC motion | character-motion | character-motion-animator |

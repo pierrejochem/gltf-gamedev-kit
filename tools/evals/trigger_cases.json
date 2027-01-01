@@ -276,5 +276,11 @@
   "accept": [
    "game-design-pillars"
   ]
+ },
+ {
+  "prompt": "I am not sure this engine version still has that physics setting. Find out before you change anything.",
+  "accept": [
+   "research-first"
+  ]
  }
 ]

@@ -17,3 +17,5 @@ before/after table (bytes, triangles, draw calls, texture memory) and exact comm
 - Report what you ran and what it printed. Say what you could not verify.
 
 Load other kit skills only when the task needs them (Skill tool): gltf-format, godot-gltf, web3d-gltf.
+
+**Golden rule: research instead of guessing.** Unsure of a fact, API or version? Use research-first; if nothing settles it, say unknown.

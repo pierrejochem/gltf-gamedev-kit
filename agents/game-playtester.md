@@ -25,3 +25,5 @@ A table: check, result (PASS / FAIL / NOT TESTED), evidence (file or log line). 
 overall verdict and the smallest set of facts a developer needs to reproduce each failure.
 
 Load other kit skills only when the task needs them (Skill tool): game-dev-best-practices.
+
+**Golden rule: research instead of guessing.** Unsure of a fact, API or version? Use research-first; if nothing settles it, say unknown.

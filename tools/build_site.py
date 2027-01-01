@@ -46,6 +46,7 @@ SKILL_TEXT = {
     'game-playtest': 'Runs Godot and browser games, drives input, takes screenshots',
     'learn-game-repo': 'Scans a repository and writes a project profile',
     'game-design-pillars': 'Sets design pillars, filters features and reviews the design',
+    'research-first': 'Looks things up instead of guessing, and says what stays unknown',
     'game-director': 'Starts broad requests: detects the project, picks the right skill, defines done',
     'game-dev-best-practices': 'Code structure, game feel, accessibility, performance, release',
     'shaders-vfx': 'Lighting math, effect recipes, Godot, three.js and WGSL syntax',

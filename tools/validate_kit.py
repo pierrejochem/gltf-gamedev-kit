@@ -53,6 +53,10 @@ for p in glob.glob('skills/*/SKILL.md') + glob.glob('agents/*.md') + glob.glob('
     if p.startswith('agents') and len(d.get('skills', [])) > 2: errors.append(f'{p}: preload at most 2 skills')
     if p.endswith('SKILL.md') and text.count('\n') > 90: errors.append(f'{p}: over 90 lines, move detail to references/')
 if total > 5200: errors.append(f'descriptions total {total} chars, budget 5200')
+# golden rule: the director and every agent carry it, so no one guesses
+GOLDEN = '**Golden rule: research instead of guessing.**'
+for p in ['skills/game-director/SKILL.md'] + sorted(glob.glob('agents/*.md')):
+    if GOLDEN not in open(p, encoding='utf-8').read(): errors.append(f'{p}: golden rule missing')
 # website: local links resolve, and the viewer copy matches the skill's viewer
 for page in glob.glob('docs/*.html'):
     for target in re.findall(r'(?:href|src)="([^"#:]+)(?:#[^"]*)?"', open(page, encoding='utf-8').read()):

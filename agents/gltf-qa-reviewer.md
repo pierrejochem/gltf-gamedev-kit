@@ -20,3 +20,5 @@ checklists. List findings by severity with file and location, then PASS or FAIL.
 - Report what you ran and what it printed. Say what you could not verify.
 
 Load other kit skills only when the task needs them (Skill tool): gltf-asset-pipeline, game-dev-best-practices, godot-gltf, web3d-gltf.
+
+**Golden rule: research instead of guessing.** Unsure of a fact, API or version? Use research-first; if nothing settles it, say unknown.

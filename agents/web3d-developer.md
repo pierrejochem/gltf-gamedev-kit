@@ -17,3 +17,5 @@ dispose GPU resources, and measure draw calls, triangles and load time before an
 - Report what you ran and what it printed. Say what you could not verify.
 
 Load other kit skills only when the task needs them (Skill tool): game-playtest, game-architecture, shaders-vfx, game-ui-audio, gltf-format.
+
+**Golden rule: research instead of guessing.** Unsure of a fact, API or version? Use research-first; if nothing settles it, say unknown.

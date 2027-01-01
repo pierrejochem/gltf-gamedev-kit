@@ -29,3 +29,5 @@ good if you have not seen it. You cannot author mocap or hand-keyed art; specify
 - To show movement, use the model preview in skill web3d-gltf (assets/preview).
 
 Load other kit skills only when the task needs them (Skill tool): gltf-runtime, game-architecture, godot-gltf, web3d-gltf, game-playtest.
+
+**Golden rule: research instead of guessing.** Unsure of a fact, API or version? Use research-first; if nothing settles it, say unknown.

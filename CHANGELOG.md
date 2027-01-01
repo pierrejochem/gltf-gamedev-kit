@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.18.0
+- New skill `research-first` and a golden rule in `game-director` and every agent: research instead of
+  guessing, name the source, say what stays unknown. `validate_kit.py` fails if the rule is missing.
+- Limit: not yet tested on how reliably Claude follows it.
+
 ## 1.17.0
 From pages linked in https://github.com/Roobyx/awesome-game-design (a selection, not every link).
 - `game-design-pillars`: design document sections, feature questions, player motivations.
