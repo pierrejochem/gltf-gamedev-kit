@@ -19,6 +19,13 @@ Contrast: aim for 4.5:1 for text, 3:1 for large text and important shapes.
 | Comfort | camera shake, motion blur, head bob, FOV; no more than 3 flashes per second |
 | Online | text chat beside voice, speech-to-text where offered, pings |
 
+Also check (from https://gameaccessibilityguidelines.com/, wording ours):
+- Game speed option; assist modes; a way past parts that are not core.
+- No required simultaneous inputs; speech input only as an option.
+- Subtitles can be turned on before the first sound; stereo/mono switch.
+- Resizable UI; practice without failure; story-so-far summaries; autosave and manual save.
+- Include players with impairments in playtests.
+
 Settings are reachable before the first cutscene, and they persist.
 
 Stores and consoles ask for accessibility tags (ESA Accessible Games Initiative). Claim only

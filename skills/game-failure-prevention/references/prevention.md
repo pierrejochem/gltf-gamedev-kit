@@ -12,6 +12,14 @@
 | Weakest target | budget set and measured from the first milestone | nightly benchmark on that device (game-performance) |
 | Launch load | plan above forecast, queue, degrade gracefully | load test with bots |
 | Scope and schedule | cut list agreed before it is needed; a playable build each milestone | milestone review against the list |
+| Untested platform | ship no platform you have not run the build on | smoke test on each target before release |
+| Demo failure | a public demo is a release: freeze it and soak it | an hour of unattended and stranger play |
+| Money and partners | know the runway; plan for the funding or publisher that does not come | review both at each milestone |
+| Content bottleneck | build generators and editor tools for repeated content; get art help early | time to make one level, measured |
+
+The last four draw on the PONCHO and Tangled Orbs postmortems:
+https://www.gamedeveloper.com/business/poncho-a-postmortem and
+https://www.orfeasel.com/tangled-orbs-postmortem-an-overview-of-my-latest-solo-game-project/
 
 ## Incident write-up
 No blame. 1. What players saw and for how long. 2. Timeline. 3. Cause, then why it was not

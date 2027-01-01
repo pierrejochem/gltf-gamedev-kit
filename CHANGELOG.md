@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.17.0
+From pages linked in https://github.com/Roobyx/awesome-game-design (a selection, not every link).
+- `game-design-pillars`: design document sections, feature questions, player motivations.
+- More accessibility checks, a clearer level-design process order and four new failure classes.
+
 ## 1.16.0
 - `game-design-pillars`: new reference on the hook, success rules, actions and time, probabilities,
   rewards, power creep, endgame, open worlds and feedback. Ideas from Andrew Dowell, "A practical guide

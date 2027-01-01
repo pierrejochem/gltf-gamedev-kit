@@ -5,11 +5,14 @@ designing the space. Code in backticks: `scripts/level_tools.py` (works on a top
 
 ## Process
 1. Goals: what the level teaches or tests, mood, length, the one memorable moment.
+   For combat games, design the fights, weapons and enemies before the layout.
 2. Paper: bubble diagram of spaces and connections, then a top-down sketch with metrics.
 3. Blockout (greybox): untextured geometry at final scale, playable within days. Use the real
    character controller, camera and weapons. No art until it plays well.
 4. Playtest, watch, change, repeat. Record positions and deaths (`Heatmap`).
-5. Art pass on a locked layout; then lighting, audio, effects, optimization, final collision.
+5. Script events, doors, triggers and AI on the blockout and playtest them.
+6. On a locked layout: lighting, set dressing and art passes, audio, effects, optimization, final
+   collision. Process order adapted from The Level Design Book, https://book.leveldesignbook.com/
 Late layout changes cost ten times more after art: lock in stages and say so.
 
 ## Metrics

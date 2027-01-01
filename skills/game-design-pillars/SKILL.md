@@ -25,6 +25,8 @@ Weak: "combat is exciting". Usable: "every fight is a gamble: the best reward ne
 Agree them with the people involved and name one person who decides when they disagree. The user
 confirms pillars; never adopt your own draft silently. Record them in `.claude/game-profile.md`.
 
+Audience motivations: references/players.md.
+
 ## 2. Filter
 For a feature, level, system or asset: which pillar does it serve, which does it fight?
 - Serves one, fights none: keep, then check cost against scope.
@@ -50,6 +52,9 @@ Each prototype and playtest answers one named question about a pillar or princip
 
 ## 4. Design the mechanics
 Hook, resolution, actions and time, rewards, power and balance, world: references/mechanics.md.
+
+## 5. Write it down
+Design document and the questions every feature must answer: references/document.md.
 
 ## Report
 Pillars (confirmed or draft), each reviewed idea with keep, cut or ask and the reason, principle
